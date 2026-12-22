@@ -137,4 +137,35 @@ export function analyze(samples: Sample[], end: number, stopped: boolean, scale 
   };
 }
 
+export type PerRequest = {
+  /** True when everything stopped, so the figures are complete. */
+  ended: boolean;
+  /** Idle time included after the last request. */
+  drainMs: number;
+  /** Raw counters for the traffic and the drain, divided by requests sent. */
+  counts: Counts;
+  /** Billable units per request. */
+  units: Record<ItemId, number>;
+  usdPerMillion: number;
+};
+
+/** How much idle time belongs to the requests when the Worker never stops. */
+export const DRAIN_MS = 10 * 60_000;
+
+/**
+ * What one request set off: the traffic itself plus the work that followed.
+ * If activity never ends there is no telling which of it a request caused, so
+ * only the first DRAIN_MS count and the rest is left to the idle verdict.
+ */
+export function perRequest(traffic: Counts, samples: Sample[], sent: number, ended: boolean): PerRequest | null {
+  const first = samples[0];
+  if (!first || sent <= 0) return null;
+  const last = ended ? samples.at(-1)! : samples.findLast((s) => s.v <= first.v + DRAIN_MS)!;
+  const drain = diff(first.counts, last.counts);
+  const counts: Counts = {};
+  for (const k of new Set([...Object.keys(traffic), ...Object.keys(drain)])) counts[k] = ((traffic[k] ?? 0) + (drain[k] ?? 0)) / sent;
+  const drainMs = ended ? last.v - first.v : Math.min(DRAIN_MS, samples.at(-1)!.v - first.v);
+  return { ended, drainMs, counts, units: billable(counts), usdPerMillion: costOf(counts) * 1e6 };
+}
+
 export { prices };

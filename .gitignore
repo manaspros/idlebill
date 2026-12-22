@@ -3,3 +3,7 @@ dist/
 .wrangler/
 probe/
 *.log
+.env*
+.dev.vars*
+*.tgz
+.DS_Store

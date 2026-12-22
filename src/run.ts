@@ -4,7 +4,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import * as miniflare from "miniflare";
 import { convertV4MiniflareOptions, Log, LogLevel, Miniflare, Request as MfRequest, Response as MfResponse } from "miniflare";
 import { unstable_getMiniflareWorkerOptions, unstable_readConfig } from "wrangler";
-import { analyze, diff, type Analysis, type Counts, type Sample } from "./analyze.js";
+import { analyze, diff, perRequest, type Analysis, type Counts, type PerRequest, type Sample } from "./analyze.js";
 import { bundle, type Module } from "./bundle.js";
 
 // Not part of Miniflare's public types. They give access to the fake timers in
@@ -24,6 +24,8 @@ export type Options = {
   count: number;
   traffic?: string;
   windowMs: number;
+  /** The caller asked for this window, so a pass has to cover all of it. */
+  windowRequired: boolean;
   maxRealMs: number;
   warp: boolean;
   outboundStatus: number;
@@ -37,8 +39,12 @@ export type Result = {
   mode: "virtual clock" | "real time";
   traffic: { sent: number; statuses: Record<string, number>; counts: Counts };
   analysis: Analysis;
+  /** Null when no traffic was sent. */
+  perRequest: PerRequest | null;
   /** Why observation ended. */
   ended: "quiet" | "window" | "time limit";
+  windowMs: number;
+  windowRequired: boolean;
   realMs: number;
   clockJumps: number;
   activeObjects: number;
@@ -171,8 +177,10 @@ export async function run(opts: Options): Promise<Result> {
         modules: true,
         script: `export default { async fetch(request, env) {
           const queue = request.headers.get("x-queue");
-          if (queue) await env[queue].send(await request.clone().json().then((r) => r.arg.body));
-          return env.WORKER.fetch(request);
+          // Record the message before sending it: a full batch is delivered at once.
+          const recorded = await env.WORKER.fetch(request.clone());
+          if (queue) await env[queue].send((await request.json()).arg.body);
+          return recorded;
         } };`,
         serviceBindings: { WORKER: { name, entrypoint: "__IdlebillControl" } },
         queueProducers: Object.fromEntries(Object.keys(consumers).map((q) => [q, { queueName: q }])),
@@ -288,12 +296,16 @@ export async function run(opts: Options): Promise<Result> {
       ...queueNames.filter((q) => !reply.delivered.includes(q)).map((q) => `consumer of queue ${q}`),
     ];
     const pending = reply.objects.filter((o) => o.alarmPending).length;
+    const trafficCounts = diff(zero.counts, start.counts);
     return {
       worker: name,
       mode: opts.warp ? "virtual clock" : "real time",
-      traffic: { sent, statuses, counts: diff(zero.counts, start.counts) },
+      traffic: { sent, statuses, counts: trafficCounts },
       analysis: analyze(samples, end, ended === "quiet", opts.scale),
+      perRequest: perRequest(trafficCounts, samples, sent, ended === "quiet"),
       ended,
+      windowMs: opts.windowMs,
+      windowRequired: opts.windowRequired,
       realMs,
       clockJumps: reply.jumps,
       activeObjects: pending,

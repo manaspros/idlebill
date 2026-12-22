@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { analyze, billable, costOf, prices } from "../dist/analyze.js";
+import { judgePerRequest } from "../dist/report.js";
+import { analyze, billable, costOf, perRequest, prices } from "../dist/analyze.js";
 
 const HOUR = 3_600_000;
 // Builds samples from [hours, alarms so far, rows read so far].
@@ -60,4 +61,26 @@ test("a stopped Worker projects to zero", () => {
   assert.equal(a.trend, "stopped");
   assert.equal(a.usdPerMonth, 0);
   assert.equal(a.lastActivityMs, HOUR);
+});
+
+test("work per request covers traffic and drain, divided by requests", () => {
+  const idle = [{ v: 0, real: 0, counts: { queue_ops: 10 } }, { v: 3000, real: 0, counts: { queue_ops: 130 } }];
+  const p = perRequest({ worker_requests: 5, queue_ops: 10 }, idle, 5, true);
+  assert.equal(p.units.queue_ops, 26);
+  assert.ok(Math.abs(p.usdPerMillion - (0.3 + 26 * 0.4)) < 1e-9);
+  assert.equal(perRequest({}, idle, 0, true), null);
+});
+
+test("work per request stops counting after 10 minutes if the Worker never stops", () => {
+  const hourly = series(every(5, 0.1, (h) => [h, Math.floor(h * 10)])); // one alarm every 6 minutes
+  const p = perRequest({ worker_requests: 1 }, hourly, 1, false);
+  assert.equal(p.ended, false);
+  assert.equal(p.drainMs, 600_000);
+  assert.equal(p.counts.alarms, 1);
+});
+
+test("the per-request gate does not blame requests for background work", () => {
+  const verdict = (usdPerMillion, ended) => judgePerRequest({ perRequest: { usdPerMillion, ended } }, 40).status;
+  assert.deepEqual([verdict(80, true), verdict(20, true)], ["FAIL", "PASS"]);
+  assert.deepEqual([verdict(80, false), verdict(20, false)], ["INCONCLUSIVE", "PASS"]);
 });
