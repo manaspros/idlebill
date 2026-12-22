@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { judgePerRequest } from "../dist/report.js";
+import { judge, judgePerRequest } from "../dist/report.js";
 import { analyze, billable, costOf, perRequest, prices } from "../dist/analyze.js";
 
 const HOUR = 3_600_000;
@@ -83,4 +83,15 @@ test("the per-request gate does not blame requests for background work", () => {
   const verdict = (usdPerMillion, ended) => judgePerRequest({ perRequest: { usdPerMillion, ended } }, 40).status;
   assert.deepEqual([verdict(80, true), verdict(20, true)], ["FAIL", "PASS"]);
   assert.deepEqual([verdict(80, false), verdict(20, false)], ["INCONCLUSIVE", "PASS"]);
+});
+
+test("a queue that only works off its backlog is not a runaway", () => {
+  const verdict = (tailCounts, deadLetterCycle = false) => judge({
+    analysis: { usdPerMonth: 51, trend: "steady", tailCounts }, ended: "window", deadLetterCycle, traffic: { sent: 50, statuses: { 200: 50 } },
+  }, 5).status;
+  assert.equal(verdict({ queue_deliveries: 67 }), "INCONCLUSIVE");
+  assert.equal(verdict({ queue_deliveries: 67 }, true), "FAIL"); // dead letters come back
+  assert.equal(verdict({ queue_deliveries: 67, queue_sends: 67 }), "FAIL");
+  assert.equal(verdict({ queue_deliveries: 67, worker_requests: 67 }), "FAIL"); // may enqueue through its own API
+  assert.equal(verdict({ alarms: 67 }), "FAIL");
 });

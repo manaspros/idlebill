@@ -1,0 +1,260 @@
+{
+  "status": "PASS",
+  "verdicts": {
+    "idle": {
+      "status": "PASS",
+      "reason": "nothing is scheduled, queued or running any more"
+    }
+  },
+  "budget": 5,
+  "worker": "instantflow",
+  "mode": "virtual clock",
+  "traffic": {
+    "sent": 50,
+    "statuses": {
+      "201": 30,
+      "429": 20
+    },
+    "counts": {
+      "worker_requests": 50,
+      "do_requests": 110,
+      "do_ws_messages": 0,
+      "do_active_ms": 90,
+      "do_rows_read": 110,
+      "do_rows_written": 220,
+      "queue_ops": 0,
+      "kv_reads": 0,
+      "kv_writes": 0,
+      "kv_deletes": 0,
+      "kv_lists": 0,
+      "d1_rows_read": 0,
+      "d1_rows_written": 0,
+      "service_calls": 0,
+      "alarms": 0,
+      "alarm_retries": 0,
+      "queue_sends": 0,
+      "queue_deliveries": 0,
+      "queue_dead_lettered": 0,
+      "do_constructions": 61,
+      "timer_ticks": 0,
+      "d1_unmetered_calls": 0
+    }
+  },
+  "analysis": {
+    "trend": "stopped",
+    "idleMs": 3597745,
+    "growing": false,
+    "idleCounts": {
+      "worker_requests": 0,
+      "do_requests": 91,
+      "do_ws_messages": 0,
+      "do_active_ms": 940,
+      "do_rows_read": 60,
+      "do_rows_written": 30,
+      "queue_ops": 0,
+      "kv_reads": 0,
+      "kv_writes": 0,
+      "kv_deletes": 0,
+      "kv_lists": 0,
+      "d1_rows_read": 0,
+      "d1_rows_written": 0,
+      "service_calls": 0,
+      "alarms": 61,
+      "alarm_retries": 0,
+      "queue_sends": 0,
+      "queue_deliveries": 0,
+      "queue_dead_lettered": 0,
+      "do_constructions": 61,
+      "timer_ticks": 0,
+      "d1_unmetered_calls": 0
+    },
+    "tailCounts": {
+      "worker_requests": 0,
+      "do_requests": 43,
+      "do_ws_messages": 0,
+      "do_active_ms": 473,
+      "do_rows_read": 28,
+      "do_rows_written": 14,
+      "queue_ops": 0,
+      "kv_reads": 0,
+      "kv_writes": 0,
+      "kv_deletes": 0,
+      "kv_lists": 0,
+      "d1_rows_read": 0,
+      "d1_rows_written": 0,
+      "service_calls": 0,
+      "alarms": 29,
+      "alarm_retries": 0,
+      "queue_sends": 0,
+      "queue_deliveries": 0,
+      "queue_dead_lettered": 0,
+      "do_constructions": 29,
+      "timer_ticks": 0,
+      "d1_unmetered_calls": 0
+    },
+    "tailMs": 3299267,
+    "rateRatio": 0.08104422638927578,
+    "rowsPerEvent": [
+      0.6666666666666666,
+      0.6511627906976745
+    ],
+    "lastActivityMs": 3597524,
+    "lines": [
+      {
+        "id": "worker_requests",
+        "label": "Worker requests",
+        "perHour": 0,
+        "perMonth": 0,
+        "usd": 0,
+        "usdAfterIncluded": 0
+      },
+      {
+        "id": "do_requests",
+        "label": "DO requests (incl. alarms)",
+        "perHour": 0,
+        "perMonth": 0,
+        "usd": 0,
+        "usdAfterIncluded": 0
+      },
+      {
+        "id": "do_gb_seconds",
+        "label": "DO duration (GB-s)",
+        "perHour": 0,
+        "perMonth": 0,
+        "usd": 0,
+        "usdAfterIncluded": 0
+      },
+      {
+        "id": "do_rows_read",
+        "label": "DO SQLite rows read",
+        "perHour": 0,
+        "perMonth": 0,
+        "usd": 0,
+        "usdAfterIncluded": 0
+      },
+      {
+        "id": "do_rows_written",
+        "label": "DO SQLite rows written",
+        "perHour": 0,
+        "perMonth": 0,
+        "usd": 0,
+        "usdAfterIncluded": 0
+      },
+      {
+        "id": "queue_ops",
+        "label": "Queue operations",
+        "perHour": 0,
+        "perMonth": 0,
+        "usd": 0,
+        "usdAfterIncluded": 0
+      },
+      {
+        "id": "kv_reads",
+        "label": "KV keys read",
+        "perHour": 0,
+        "perMonth": 0,
+        "usd": 0,
+        "usdAfterIncluded": 0
+      },
+      {
+        "id": "kv_writes",
+        "label": "KV keys written",
+        "perHour": 0,
+        "perMonth": 0,
+        "usd": 0,
+        "usdAfterIncluded": 0
+      },
+      {
+        "id": "kv_deletes",
+        "label": "KV keys deleted",
+        "perHour": 0,
+        "perMonth": 0,
+        "usd": 0,
+        "usdAfterIncluded": 0
+      },
+      {
+        "id": "kv_lists",
+        "label": "KV list requests",
+        "perHour": 0,
+        "perMonth": 0,
+        "usd": 0,
+        "usdAfterIncluded": 0
+      },
+      {
+        "id": "d1_rows_read",
+        "label": "D1 rows read",
+        "perHour": 0,
+        "perMonth": 0,
+        "usd": 0,
+        "usdAfterIncluded": 0
+      },
+      {
+        "id": "d1_rows_written",
+        "label": "D1 rows written",
+        "perHour": 0,
+        "perMonth": 0,
+        "usd": 0,
+        "usdAfterIncluded": 0
+      }
+    ],
+    "usdPerMonth": 0,
+    "usdPerMonthAfterIncluded": 0
+  },
+  "perRequest": {
+    "ended": true,
+    "drainMs": 3597745,
+    "counts": {
+      "worker_requests": 1,
+      "do_requests": 4.02,
+      "do_ws_messages": 0,
+      "do_active_ms": 20.6,
+      "do_rows_read": 3.4,
+      "do_rows_written": 5,
+      "queue_ops": 0,
+      "kv_reads": 0,
+      "kv_writes": 0,
+      "kv_deletes": 0,
+      "kv_lists": 0,
+      "d1_rows_read": 0,
+      "d1_rows_written": 0,
+      "service_calls": 0,
+      "alarms": 1.22,
+      "alarm_retries": 0,
+      "queue_sends": 0,
+      "queue_deliveries": 0,
+      "queue_dead_lettered": 0,
+      "do_constructions": 2.44,
+      "timer_ticks": 0,
+      "d1_unmetered_calls": 0
+    },
+    "units": {
+      "worker_requests": 1,
+      "do_requests": 4.02,
+      "do_gb_seconds": 0.0026368,
+      "do_rows_read": 3.4,
+      "do_rows_written": 5,
+      "queue_ops": 0,
+      "kv_reads": 0,
+      "kv_writes": 0,
+      "kv_deletes": 0,
+      "kv_lists": 0,
+      "d1_rows_read": 0,
+      "d1_rows_written": 0
+    },
+    "usdPerMillion": 5.93936
+  },
+  "ended": "quiet",
+  "windowMs": 3888000000,
+  "windowRequired": false,
+  "realMs": 1496.9572000000007,
+  "clockJumps": 26,
+  "activeObjects": 0,
+  "objects": 61,
+  "heldTimers": 0,
+  "outboundCalls": 0,
+  "errors": [],
+  "warnings": [],
+  "neverRan": [],
+  "handlers": 3,
+  "deadLetterCycle": false
+}

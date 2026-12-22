@@ -1,0 +1,7 @@
+{
+  "name": "ok-d1-migrations",
+  "main": "index.js",
+  "compatibility_date": "2026-12-01",
+  "d1_databases": [{ "binding": "DB", "database_name": "jobs", "database_id": "local" }],
+  "queues": { "consumers": [{ "queue": "jobs" }] }
+}

@@ -32,6 +32,12 @@ describe("fixtures", { concurrency: 3 }, () => {
     assert.equal(r.ended, "window");
     assert.ok(r.idle.alarms > 40, `${r.idle.alarms} alarms`); // the healthy daily alarm alone makes 23
   });
+  test("applies D1 migrations before traffic", async () => {
+    const r = await idlebill("ok-d1-migrations", "--count", "1", "--request", 'QUEUE jobs {"id":"a;b"}');
+    assert.equal(r.code, 0);
+    assert.deepEqual(r.errors, []);
+    assert.equal(r.traffic.counts.queue_retries ?? 0, 0);
+  });
   test("fails an alarm that re-arms for now", async () => {
     const r = await idlebill("runaway-alarm-now", "--window", "4s");
     assert.equal(r.code, 1);
@@ -74,6 +80,10 @@ describe("fixtures", { concurrency: 3 }, () => {
   test("keeps track of a full batch put on the queue directly", async () => {
     const r = await idlebill("ok-queue-dlq", "--count", "10", "--request", "QUEUE jobs {}");
     assert.deepEqual([r.code, r.trend, r.idle.queue_dead_lettered], [0, "stopped", 10]);
+  });
+  test("delivers WebSocket messages to a handler set on the instance", async () => {
+    const r = await idlebill("ok-ws-instance-handler", "--traffic", "fixtures/ok-ws-instance-handler/traffic.mjs");
+    assert.deepEqual([r.code, r.traffic.counts.do_ws_messages, r.idle.alarms], [0, 1, 1]);
   });
   test("passes cheap hourly work but says it is still active", async () => {
     const r = await idlebill("ok-hourly-cleanup", "--window", "2d");

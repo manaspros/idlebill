@@ -1,0 +1,35 @@
+exit 2
+ts } from "resolve-server/sla/service";
+          ╵                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  
+    To fix this, you can add an entry to "alias" in your Wrangler configuration.
+    For more guidance see: http#bundling-issues
+    
+  
+  
+  X [ERROR] Could not resolve "resolve-server/webhooks/outbound"
+  
+      src/server/tickets/service.ts:10:33:
+        10 │ import { emitWebhookEvent } from "resolve-server/webhooks/outbound";
+           ╵                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  
+    To fix this, you can add an entry to "alias" in your Wrangler configuration.
+    For more guidance see: http#bundling-issues
+    
+  
+  
+  X [ERROR] Could not resolve "resolve-server/app"
+  
+      worker.ts:1:16:
+        1 │ import app from "resolve-server/app";
+          ╵                 ~~~~~~~~~~~~~~~~~~~~
+  
+    To fix this, you can add an entry to "alias" in your Wrangler configuration.
+    For more guidance see: http#bundling-issues
+    
+  
+  
+
+
+🪵  Logs were written to "wrangler-2026-12-22_22-48-15_820.log"
+

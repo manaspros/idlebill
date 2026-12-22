@@ -1,9 +1,9 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import * as miniflare from "miniflare";
 import { convertV4MiniflareOptions, Log, LogLevel, Miniflare, Request as MfRequest, Response as MfResponse } from "miniflare";
-import { unstable_getMiniflareWorkerOptions, unstable_readConfig } from "wrangler";
+import { unstable_getMiniflareWorkerOptions, unstable_readConfig, unstable_splitSqlQuery } from "wrangler";
 import { analyze, diff, perRequest, type Analysis, type Counts, type PerRequest, type Sample } from "./analyze.js";
 import { bundle, type Module } from "./bundle.js";
 
@@ -55,6 +55,8 @@ export type Result = {
   warnings: string[];
   /** Durable Object classes and queue consumers that never ran, out of `handlers`. */
   neverRan: string[];
+  /** A queue's dead letters come back to it, so its messages can live forever. */
+  deadLetterCycle: boolean;
   handlers: number;
 };
 
@@ -198,6 +200,22 @@ export async function run(opts: Options): Promise<Result> {
 
   try {
     await mf.ready;
+    // As `wrangler d1 migrations apply` would. Done before anything is counted.
+    for (const { binding, migrations_dir, migrations_table } of config.d1_databases) {
+      const dir = path.resolve(path.dirname(configPath), migrations_dir ?? "migrations");
+      if (!existsSync(dir)) continue;
+      const db = await mf.getD1Database(binding, name);
+      const table = migrations_table ?? "d1_migrations"; // some Workers check it
+      await db.prepare(`CREATE TABLE IF NOT EXISTS "${table}" (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT UNIQUE, applied_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL)`).run();
+      for (const file of readdirSync(dir).filter((f) => f.endsWith(".sql")).sort()) {
+        try {
+          for (const sql of unstable_splitSqlQuery(readFileSync(path.join(dir, file), "utf8"))) await db.prepare(sql).run();
+          await db.prepare(`INSERT INTO "${table}" (name) VALUES (?)`).bind(file).run();
+        } catch (e) {
+          throw new Error(`D1 migration ${file} failed: ${(e as Error).message}`);
+        }
+      }
+    }
     const zero = (await control("mark")).samples.at(-1)!;
 
     // Queue timers (batch timeout, retry and send delays) live in Miniflare's
@@ -316,6 +334,14 @@ export async function run(opts: Options): Promise<Result> {
       warnings,
       neverRan,
       handlers: classNames.length + queueNames.length,
+      deadLetterCycle: queueNames.some((q) => {
+        const seen = new Set<string>();
+        for (let at: string | undefined = q; at; at = consumers[at]?.deadLetterQueue) {
+          if (seen.has(at)) return true;
+          seen.add(at);
+        }
+        return false;
+      }),
     };
   } finally {
     await mf.dispose();

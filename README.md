@@ -21,18 +21,18 @@ idlebill: runaway-checkpoint
 traffic     5 sent (5x 200), then none
 watched     23.0 days of idle time in 20.0s (virtual clock, 23 jumps), ended by: time limit
 after       still active, speeding up
-idle total  do_requests 7,904, do_rows_read 15,786, do_rows_written 15,786, alarms 7,904,
+idle total  do_requests 5,134, do_rows_read 10,246, do_rows_written 10,246, alarms 5,134,
             do_constructions 23
 
                                    per idle hour         per month    list price
-  DO requests (incl. alarms)           1,434,403     1,032,770,442       $154.92
-  DO duration (GB-s)                          43            30,813         $0.39
-  DO SQLite rows read                  2,868,807     2,065,540,884         $2.07
-  DO SQLite rows written               2,868,807     2,065,540,884     $2,065.54
-  total                                                                $2,222.91
-  after included allowances                                            $2,170.31
+  DO requests (incl. alarms)             973,260       700,747,364       $105.11
+  DO duration (GB-s)                          47            34,143         $0.43
+  DO SQLite rows read                  1,946,520     1,401,494,728         $1.40
+  DO SQLite rows written               1,946,520     1,401,494,728     $1,401.49
+  total                                                                $1,508.44
+  after included allowances                                            $1,456.46
 
-Rates come from the last 9.9s of the watch, 1 object(s) seen, 1 with an alarm pending.
+Rates come from the last 9.5s of the watch, 1 object(s) seen, 1 with an alarm pending.
 This loop runs as fast as the machine allows, so production speed, and cost, will differ.
 
 per request sent (traffic plus the first 10.0min after it; background work is mixed in, as it never
@@ -42,7 +42,8 @@ per request sent (traffic plus the first 10.0min after it; background work is mi
   $2.85 per million requests at list price
 
 Prices: Cloudflare pricing pages read on 2026-12-23. CPU time and stored data are not included.
-FAIL (idle): projected $2,222.91/month while idle is over the $5.00 budget
+FAIL (idle): projected $1,508.44/month while idle is over the $5.00 budget; only 23.0 days of the
+  45.0 days window was watched before --max-real ran out
 ```
 
 It got to day 23 in seconds because the clock skips the time when nothing is happening.
@@ -146,11 +147,12 @@ I ran five fixtures on both clocks. Alarm, retry and constructor counts matched,
 
 ## Limits
 
-- **Tight loops: trust the verdict, not the dollar figure.** The rate is your machine's. The fixture above gave $575 to $2,620 a month across 13 runs on Windows, and $144 in Ubuntu on the same machine. Production will differ again.
+- **Tight loops: trust the verdict, not the dollar figure.** The rate is your machine's. The fixture above gave $575 to $2,620 a month across 15 runs on Windows, and $144 in Ubuntu on the same machine. Production will differ again.
 - **One object in, one object out.** A cheap loop on one object passes. The code posted with a [reported $34,895 bill](https://news.ycombinator.com/item?id=47787042) costs about $1 a month for one object, so it passes the default budget. Use `--must-stop` or `--scale`.
 - **It only sees what your traffic triggers.**
 - **Amplification that ends is only caught if you set `--max-per-million`.** You have to choose the limit.
-- **A PASS can be partial.** If `--max-real` runs out, later loops were not seen. The verdict says so. Set `--window` to make that INCONCLUSIVE.
+- **A PASS or a FAIL can be partial.** If `--max-real` runs out, a later loop was not seen, and neither was work that would have stopped soon after. The verdict says so. Raise `--max-real`, or set `--window` to turn such a PASS into INCONCLUSIVE.
+- D1 migrations from the config are applied before the traffic. Other seed data is not.
 - **Objects held awake by a timer are priced as if held all month.** Cloudflare says one pending timer prevents eviction for at most 15 minutes, so treat that figure as an upper bound.
 - Not measured: CPU time, stored data, R2, Workflows, containers, Durable Object facets, rows removed by `deleteAll()`, D1 calls through `raw()`, `exec()` and `first(column)`.
 - Workers AI, Browser Run, Vectorize, Hyperdrive and other remote bindings are removed. Bindings to other Workers are stubbed. Cron triggers fire only if you ask.
@@ -161,4 +163,4 @@ I ran five fixtures on both clocks. Alarm, retry and constructor counts matched,
 
 ## Tests
 
-`npm test` runs 25 tests, 14 of them against fixtures in workerd. It takes about a minute, or two to three on a very busy machine. Background and prior work are in [RESEARCH.md](RESEARCH.md).
+`npm test` runs 28 tests, 16 of them against fixtures in workerd. It takes about a minute, or two to three on a very busy machine. Background and prior work are in [RESEARCH.md](RESEARCH.md).
