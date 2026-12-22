@@ -1,0 +1,263 @@
+{
+  "status": "PASS",
+  "verdicts": {
+    "idle": {
+      "status": "PASS",
+      "reason": "nothing is scheduled, queued or running any more"
+    }
+  },
+  "budget": 5,
+  "worker": "nightly-upgrade",
+  "mode": "virtual clock",
+  "traffic": {
+    "sent": 50,
+    "statuses": {
+      "200": 50
+    },
+    "counts": {
+      "worker_requests": 50,
+      "do_requests": 100,
+      "do_ws_messages": 0,
+      "do_active_ms": 1606,
+      "do_rows_read": 3850,
+      "do_rows_written": 1350,
+      "queue_ops": 0,
+      "kv_reads": 0,
+      "kv_writes": 0,
+      "kv_deletes": 0,
+      "kv_lists": 0,
+      "d1_rows_read": 0,
+      "d1_rows_written": 0,
+      "service_calls": 0,
+      "alarms": 0,
+      "alarm_retries": 0,
+      "queue_sends": 0,
+      "queue_deliveries": 0,
+      "queue_dead_lettered": 0,
+      "do_constructions": 50,
+      "timer_ticks": 0,
+      "d1_unmetered_calls": 0
+    }
+  },
+  "analysis": {
+    "trend": "stopped",
+    "idleMs": 60083,
+    "growing": false,
+    "idleCounts": {
+      "worker_requests": 0,
+      "do_requests": 50,
+      "do_ws_messages": 0,
+      "do_active_ms": 4613,
+      "do_rows_read": 2450,
+      "do_rows_written": 800,
+      "queue_ops": 0,
+      "kv_reads": 0,
+      "kv_writes": 0,
+      "kv_deletes": 0,
+      "kv_lists": 0,
+      "d1_rows_read": 0,
+      "d1_rows_written": 0,
+      "service_calls": 0,
+      "alarms": 50,
+      "alarm_retries": 0,
+      "queue_sends": 0,
+      "queue_deliveries": 0,
+      "queue_dead_lettered": 0,
+      "do_constructions": 50,
+      "timer_ticks": 50,
+      "d1_unmetered_calls": 0
+    },
+    "tailCounts": {
+      "worker_requests": 0,
+      "do_requests": 8,
+      "do_ws_messages": 0,
+      "do_active_ms": 3101,
+      "do_rows_read": 1202,
+      "do_rows_written": 398,
+      "queue_ops": 0,
+      "kv_reads": 0,
+      "kv_writes": 0,
+      "kv_deletes": 0,
+      "kv_lists": 0,
+      "d1_rows_read": 0,
+      "d1_rows_written": 0,
+      "service_calls": 0,
+      "alarms": 8,
+      "alarm_retries": 0,
+      "queue_sends": 0,
+      "queue_deliveries": 0,
+      "queue_dead_lettered": 0,
+      "do_constructions": 8,
+      "timer_ticks": 26,
+      "d1_unmetered_calls": 0
+    },
+    "tailMs": 1383,
+    "rateRatio": 21.86507153969193,
+    "rowsPerEvent": [
+      18.90909090909091,
+      35.35294117647059
+    ],
+    "lastActivityMs": 59843,
+    "lines": [
+      {
+        "id": "worker_requests",
+        "label": "Worker requests",
+        "perHour": 0,
+        "perMonth": 0,
+        "usd": 0,
+        "usdAfterIncluded": 0
+      },
+      {
+        "id": "do_requests",
+        "label": "DO requests (incl. alarms)",
+        "perHour": 0,
+        "perMonth": 0,
+        "usd": 0,
+        "usdAfterIncluded": 0
+      },
+      {
+        "id": "do_gb_seconds",
+        "label": "DO duration (GB-s)",
+        "perHour": 0,
+        "perMonth": 0,
+        "usd": 0,
+        "usdAfterIncluded": 0
+      },
+      {
+        "id": "do_rows_read",
+        "label": "DO SQLite rows read",
+        "perHour": 0,
+        "perMonth": 0,
+        "usd": 0,
+        "usdAfterIncluded": 0
+      },
+      {
+        "id": "do_rows_written",
+        "label": "DO SQLite rows written",
+        "perHour": 0,
+        "perMonth": 0,
+        "usd": 0,
+        "usdAfterIncluded": 0
+      },
+      {
+        "id": "queue_ops",
+        "label": "Queue operations",
+        "perHour": 0,
+        "perMonth": 0,
+        "usd": 0,
+        "usdAfterIncluded": 0
+      },
+      {
+        "id": "kv_reads",
+        "label": "KV keys read",
+        "perHour": 0,
+        "perMonth": 0,
+        "usd": 0,
+        "usdAfterIncluded": 0
+      },
+      {
+        "id": "kv_writes",
+        "label": "KV keys written",
+        "perHour": 0,
+        "perMonth": 0,
+        "usd": 0,
+        "usdAfterIncluded": 0
+      },
+      {
+        "id": "kv_deletes",
+        "label": "KV keys deleted",
+        "perHour": 0,
+        "perMonth": 0,
+        "usd": 0,
+        "usdAfterIncluded": 0
+      },
+      {
+        "id": "kv_lists",
+        "label": "KV list requests",
+        "perHour": 0,
+        "perMonth": 0,
+        "usd": 0,
+        "usdAfterIncluded": 0
+      },
+      {
+        "id": "d1_rows_read",
+        "label": "D1 rows read",
+        "perHour": 0,
+        "perMonth": 0,
+        "usd": 0,
+        "usdAfterIncluded": 0
+      },
+      {
+        "id": "d1_rows_written",
+        "label": "D1 rows written",
+        "perHour": 0,
+        "perMonth": 0,
+        "usd": 0,
+        "usdAfterIncluded": 0
+      }
+    ],
+    "usdPerMonth": 0,
+    "usdPerMonthAfterIncluded": 0
+  },
+  "perRequest": {
+    "ended": true,
+    "drainMs": 60083,
+    "counts": {
+      "worker_requests": 1,
+      "do_requests": 3,
+      "do_ws_messages": 0,
+      "do_active_ms": 124.38,
+      "do_rows_read": 126,
+      "do_rows_written": 43,
+      "queue_ops": 0,
+      "kv_reads": 0,
+      "kv_writes": 0,
+      "kv_deletes": 0,
+      "kv_lists": 0,
+      "d1_rows_read": 0,
+      "d1_rows_written": 0,
+      "service_calls": 0,
+      "alarms": 1,
+      "alarm_retries": 0,
+      "queue_sends": 0,
+      "queue_deliveries": 0,
+      "queue_dead_lettered": 0,
+      "do_constructions": 2,
+      "timer_ticks": 1,
+      "d1_unmetered_calls": 0
+    },
+    "units": {
+      "worker_requests": 1,
+      "do_requests": 3,
+      "do_gb_seconds": 0.01592064,
+      "do_rows_read": 126,
+      "do_rows_written": 43,
+      "queue_ops": 0,
+      "kv_reads": 0,
+      "kv_writes": 0,
+      "kv_deletes": 0,
+      "kv_lists": 0,
+      "d1_rows_read": 0,
+      "d1_rows_written": 0
+    },
+    "usdPerMillion": 44.075008000000004
+  },
+  "ended": "quiet",
+  "windowMs": 3888000000,
+  "windowRequired": false,
+  "realMs": 1257.826000000001,
+  "clockJumps": 10,
+  "activeObjects": 0,
+  "objects": 50,
+  "heldTimers": 0,
+  "outboundCalls": 0,
+  "errors": [],
+  "warnings": [],
+  "neverRan": [
+    "Durable Object ProbeChat",
+    "Durable Object ProbeThink",
+    "Durable Object ProbeHub"
+  ],
+  "handlers": 4,
+  "deadLetterCycle": false
+}

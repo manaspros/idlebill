@@ -1,0 +1,550 @@
+[
+ {
+  "name": "chatgpt-plugin-scheduler",
+  "config": "cloudflare+chatgpt-plugin/example-retrieval-plugin/scheduler/wrangler.toml",
+  "args": [
+   "--request",
+   "QUEUE embeddings-resolver {\"jobId\":{i},\"path\":\"a.md\",\"oid\":\"o{i}\"}"
+  ]
+ },
+ {
+  "name": "open-orange-jobs",
+  "config": "rivet-dev+open-orange/examples/multi-worker/jobs/wrangler.jsonc",
+  "args": [
+   "--request",
+   "QUEUE emails {\"subject\":\"hi\",\"to\":\"u{i}@bounce.test\"}"
+  ]
+ },
+ {
+  "name": "helloesp",
+  "config": "Tech1k+helloesp/worker/wrangler.toml",
+  "args": [
+   "--request",
+   "GET /snake/leaderboard"
+  ]
+ },
+ {
+  "name": "partykit-alarm-restart",
+  "config": "cloudflare+partykit/fixtures/alarm-restart-e2e/wrangler.jsonc",
+  "args": [
+   "--request",
+   "GET /raw/r{i}?schedule=5",
+   "--request",
+   "GET /parties/fixed-alarm/r{i}?schedule=5"
+  ]
+ },
+ {
+  "name": "agents-push-notifications",
+  "config": "cloudflare+agents/examples/push-notifications/wrangler.jsonc",
+  "args": [
+   "--traffic",
+   "experiments/public/ws-round.mjs"
+  ],
+  "env": {
+   "IDLEBILL_WS": "/agents/reminder-agent/r{i}",
+   "IDLEBILL_MSG": "{\"type\":\"rpc\",\"id\":\"1\",\"method\":\"createReminder\",\"args\":[\"hi\",60]}"
+  },
+  "note": "added an empty assets folder and assets.directory, which the Vite plugin normally fills in; throwaway VAPID keys generated locally, because the text test is rejected"
+ },
+ {
+  "name": "partykit-todo-sync",
+  "config": "cloudflare+partykit/fixtures/todo-sync/wrangler.jsonc",
+  "args": [
+   "--traffic",
+   "experiments/public/ws-round.mjs"
+  ],
+  "env": {
+   "IDLEBILL_WS": "/parties/todos/r{i}",
+   "IDLEBILL_MSG": "{\"channel\":\"todos\",\"id\":\"1\",\"rpc\":true,\"action\":{\"type\":\"create\",\"payload\":{\"id\":\"t{i}\",\"text\":\"a\",\"completed\":0}}}"
+  }
+ },
+ {
+  "name": "agents-playground",
+  "config": "cloudflare+agents/examples/playground/wrangler.jsonc",
+  "args": [
+   "--traffic",
+   "experiments/public/ws-round.mjs",
+   "--max-real",
+   "90s"
+  ],
+  "env": {
+   "IDLEBILL_WS": "/agents/schedule-agent/r{i}",
+   "IDLEBILL_MSG": "{\"type\":\"rpc\",\"id\":\"1\",\"method\":\"scheduleTask\",\"args\":[60,\"hi\"]}\n{\"type\":\"rpc\",\"id\":\"2\",\"method\":\"scheduleRecurring\",\"args\":[30,\"tick\"]}"
+  },
+  "note": "added an empty assets folder and assets.directory, which the Vite plugin normally fills in; watched for up to 90 s instead of 10 s, because with 10 s the 50-round run ended before the agents delete themselves and gave a false FAIL at $23/month"
+ },
+ {
+  "name": "agents-nightly-perf",
+  "config": "cloudflare+agents/nightly/perf/wrangler.jsonc",
+  "args": [
+   "--request",
+   "GET /run/agent/r{i}/schedule"
+  ]
+ },
+ {
+  "name": "agents-nightly-upgrade",
+  "config": "cloudflare+agents/nightly/upgrade/wrangler.jsonc",
+  "args": [
+   "--request",
+   "POST /ctl/agent/r{i}/probeSchedule?key=test [60]"
+  ],
+  "note": "PROBE_KEY=test"
+ },
+ {
+  "name": "letterdrop",
+  "config": "i365dev+LetterDrop/app/wrangler.toml",
+  "args": [
+   "--request",
+   "QUEUE i365-letter-drop {\"email\":\"u{i}@example.com\",\"newsletterId\":\"n\",\"subject\":\"hi\",\"fileName\":\"f{i}.html\"}"
+  ],
+  "note": "added main (it is passed on the command line in package.json); node_compat replaced by nodejs_compat"
+ },
+ {
+  "name": "frostbase-storage",
+  "config": "frostbase-dev+frostbase/agents/storage/wrangler.jsonc",
+  "args": [
+   "--env",
+   "local",
+   "--request",
+   "PUT /agents/storage-agent/p{i}/admin/buckets/files {}",
+   "--request",
+   "PUT /agents/storage-agent/p{i}/admin/buckets/files/objects/a.txt hello"
+  ]
+ },
+ {
+  "name": "second-brain-mcp",
+  "config": "YudiG12+second-brain-mcp/wrangler.jsonc",
+  "args": [
+   "--request",
+   "QUEUE index-jobs {\"type\":\"index\",\"path\":\"n{i}.md\",\"reason\":\"write\"}"
+  ]
+ },
+ {
+  "name": "punctual",
+  "config": "CCCrafts+punctual/wrangler.toml",
+  "args": [
+   "--request",
+   "GET /book/host{i}/30min",
+   "--request",
+   "QUEUE punctual-tasks {\"kind\":\"webhook\",\"webhookId\":\"w{i}\",\"event\":\"booking.created\",\"payload\":{},\"attempt\":0}"
+  ],
+  "note": "ENCRYPTION_KEY_V1 and SIGNING_KEY set to test; placeholder BASE_URL filled in"
+ },
+ {
+  "name": "pi-durable-cloudflare",
+  "config": "earendil-works+pi-durable-cloudflare/wrangler.jsonc",
+  "args": [
+   "--traffic",
+   "experiments/public/ws-round.mjs"
+  ],
+  "env": {
+   "IDLEBILL_WS": "/api/sessions/r{i}"
+  },
+  "note": "added an empty assets folder and assets.directory, which the Vite plugin normally fills in"
+ },
+ {
+  "name": "omnimail",
+  "config": "mibgb65-cloud+OmniMail/wrangler.jsonc",
+  "args": [
+   "--request",
+   "QUEUE omnimail-mail {\"kind\":\"parse\",\"messageId\":\"m{i}\"}"
+  ],
+  "note": "added an empty dist folder"
+ },
+ {
+  "name": "resolvehq",
+  "config": "mirza-rizvi+ResolveHQ/wrangler.jsonc",
+  "args": [
+   "--request",
+   "QUEUE resolvehq-inbound-mail {\"kind\":\"inbound-mail\",\"eventId\":\"e{i}\"}"
+  ],
+  "note": "added an empty dist folder"
+ },
+ {
+  "name": "relay-kit",
+  "config": "nanami-0713+relay-kit/workers/relay/wrangler.toml",
+  "args": [
+   "--traffic",
+   "experiments/public/ws-round.mjs"
+  ],
+  "env": {
+   "IDLEBILL_WS": "/c/abcdefghijklmnop{i}/__alma_e2e__"
+  }
+ },
+ {
+  "name": "workers-sdk-dev-registry",
+  "config": "cloudflare+workers-sdk/fixtures/dev-registry/wrangler.worker-entrypoint.jsonc",
+  "args": [
+   "--request",
+   "QUEUE test-queue {\"n\":{i}}"
+  ]
+ },
+ {
+  "name": "agentpeerchat",
+  "config": "AgenticsWorks+AgentPeerChat/wrangler.jsonc",
+  "args": [
+   "--traffic",
+   "experiments/public/agentpeerchat.mjs"
+  ],
+  "note": "SETUP_SECRET is the text test repeated, because 24 characters are required"
+ },
+ {
+  "name": "shrimpreel",
+  "config": "qianshuixia+shrimpreel/wrangler.jsonc",
+  "args": [
+   "--request",
+   "QUEUE video-template-jobs {\"kind\":\"submit\",\"generationId\":\"g{i}\"}"
+  ]
+ },
+ {
+  "name": "ai-brand-visibility-template",
+  "config": "cloudflare+templates/ai-brand-visibility-template",
+  "skipped": "its entry imports a module that only a framework build creates (virtual:react-router/server-build), so Wrangler cannot bundle the source"
+ },
+ {
+  "name": "voice-agent-template",
+  "config": "cloudflare+templates/voice-agent-template",
+  "skipped": "schedules only after a voice conversation, which needs Workers AI"
+ },
+ {
+  "name": "agents-voice-agent",
+  "config": "cloudflare+agents/examples/voice-agent",
+  "skipped": "schedules only when a language model calls its reminder tool; also did not install in 3 minutes"
+ },
+ {
+  "name": "agent-think",
+  "config": "cloudflare+agents/agent-think",
+  "skipped": "needs containers"
+ },
+ {
+  "name": "meet",
+  "config": "cloudflare+meet",
+  "skipped": "main is ./build/index.js, the output of a Remix build; joining a room also needs a Calls app"
+ },
+ {
+  "name": "computer-think-compare-runtimes",
+  "config": "cloudflare+computer/examples/think-compare-runtimes",
+  "skipped": "needs containers"
+ },
+ {
+  "name": "containers-demos-compute",
+  "config": "cloudflare+containers-demos/compute",
+  "skipped": "needs containers"
+ },
+ {
+  "name": "containers-demos-load-balancer",
+  "config": "cloudflare+containers-demos/load-balancer",
+  "skipped": "needs containers"
+ },
+ {
+  "name": "containers-demos-sqlite",
+  "config": "cloudflare+containers-demos/sqlite",
+  "skipped": "needs containers"
+ },
+ {
+  "name": "vibesdk",
+  "config": "cloudflare+vibesdk",
+  "skipped": "needs containers"
+ },
+ {
+  "name": "cloudflare-os-gatekeepers",
+  "config": "cloudflare+cloudflare-os/packages/gatekeeper-*",
+  "skipped": "reachable only by RPC from another Worker, after signing in to a provider; the HTTP route returns a fixed text"
+ },
+ {
+  "name": "actors-playground",
+  "config": "cloudflare+actors/examples/playground",
+  "skipped": "the exported handler returns Hello World; the alarm example is commented out"
+ },
+ {
+  "name": "yaos",
+  "config": "kavinsood+yaos/server",
+  "skipped": "not a match on reading: setAlarm appears only in a comment"
+ },
+ {
+  "name": "noteflare",
+  "config": "homielab+noteflare",
+  "skipped": "not a match on reading: schedule() is browser code"
+ },
+ {
+  "name": "codra",
+  "config": "devarshishimpi+codra/apps/worker",
+  "skipped": "the queue handler starts by opening Postgres through Hyperdrive"
+ },
+ {
+  "name": "talorys",
+  "config": "rociiu+talorys/apps/agent",
+  "skipped": "needs an unpublished workspace package, and a login"
+ },
+ {
+  "name": "free4chat",
+  "config": "i365dev+free4chat/app",
+  "skipped": "its entry imports a module that only a framework build creates (.open-next/worker.js), so Wrangler cannot bundle the source"
+ },
+ {
+  "name": "discohook",
+  "config": "discohook+discohook/packages/site",
+  "skipped": "its entry imports a module that only a framework build creates (virtual:react-router/server-build), so Wrangler cannot bundle the source"
+ },
+ {
+  "name": "cloudmail",
+  "config": "cloudmail-hq+cloudmail",
+  "skipped": "its entry imports a module that only a framework build creates (virtual:react-router/server-build), so Wrangler cannot bundle the source"
+ },
+ {
+  "name": "mailflare",
+  "config": "coworkinc+mailflare",
+  "skipped": "its entry imports a module that only a framework build creates (vinext), so Wrangler cannot bundle the source"
+ },
+ {
+  "name": "nextjs-saas-template",
+  "config": "LubomirGeorgiev+cloudflare-workers-nextjs-saas-template",
+  "skipped": "its entry imports a module that only a framework build creates (vinext), so Wrangler cannot bundle the source"
+ },
+ {
+  "name": "microfeed",
+  "config": "microfeed+microfeed",
+  "skipped": "its entry imports a module that only a framework build creates (@astrojs/cloudflare), so Wrangler cannot bundle the source"
+ },
+ {
+  "name": "insightflare",
+  "config": "RavelloH+InsightFlare",
+  "skipped": "its entry imports a module that only a framework build creates (@tanstack/react-start), so Wrangler cannot bundle the source"
+ },
+ {
+  "name": "caldrin-search-oss",
+  "config": "ankurmans+caldrin-search-oss",
+  "skipped": "its entry imports a module that only a framework build creates (@tanstack/react-start), so Wrangler cannot bundle the source"
+ },
+ {
+  "name": "flaremo",
+  "config": "realchendahuang+FlareMo",
+  "skipped": "pnpm workspace: its own packages are not published, and it was not installed in the time available"
+ },
+ {
+  "name": "chmonitor",
+  "config": "chmonitor+chmonitor/apps/dashboard",
+  "skipped": "pnpm workspace: not installed in the time available"
+ },
+ {
+  "name": "edge-search",
+  "config": "renruyi+edge-search/packages/worker",
+  "skipped": "pnpm workspace: not installed in the time available"
+ },
+ {
+  "name": "vertov-screen-recorder",
+  "config": "ankurmans+vertov-screen-recorder",
+  "skipped": "needs containers"
+ },
+ {
+  "name": "synch",
+  "config": "hjinco+synch/apps/api",
+  "skipped": "custom build command"
+ },
+ {
+  "name": "cloudssh",
+  "config": "newbietan+CloudSSH",
+  "skipped": "custom build command"
+ },
+ {
+  "name": "scroll-remote",
+  "config": "shizaishiwo323+scroll-remote/worker",
+  "skipped": "custom build command"
+ },
+ {
+  "name": "nodewarden",
+  "config": "shuaiplus+nodewarden",
+  "skipped": "custom build command"
+ },
+ {
+  "name": "classifier-dev",
+  "config": "mrmps+classifier-dev",
+  "skipped": "the only alarm is in paid long-context jobs, which need a funded account"
+ },
+ {
+  "name": "lofi-lobby",
+  "config": "YudiG12+lofi-lobby/wrangler.toml",
+  "args": [
+   "--traffic",
+   "experiments/public/ws-round.mjs"
+  ],
+  "env": {
+   "IDLEBILL_WS": "https://idlebill.test/ws/lobby",
+   "IDLEBILL_ORIGIN": "https://idlebill.test",
+   "IDLEBILL_MSG": "{\"t\":\"hello\",\"v\":1,\"name\":\"p{i}\",\"x\":0,\"z\":0}\n{\"t\":\"chat\",\"text\":\"hello {i}\"}"
+  },
+  "note": "empty dist folder added"
+ },
+ {
+  "name": "elm-chat",
+  "config": "shawnbure+elm-chat/wrangler.jsonc",
+  "args": [
+   "--request",
+   "POST /api/rooms {}"
+  ],
+  "note": "its unpublished shared package copied into node_modules, empty web folder added"
+ },
+ {
+  "name": "wdl-do-demo",
+  "config": "wdl-dev+wdl/examples/do-demo/wrangler.toml",
+  "args": [
+   "--request",
+   "GET /alarm?room=r{i}&delay_ms=1000"
+  ],
+  "note": "written for the wdl runtime: it uses SQL in a class declared with new_classes, which workerd refuses, so its alarm fails and is retried until workerd gives up"
+ },
+ {
+  "name": "hono-do-batcher",
+  "config": "sor4chi+hono-do/examples/batcher/wrangler.toml",
+  "args": [
+   "--request",
+   "POST /batcher item{i}"
+  ],
+  "note": "main added (the project passes it on the command line); published hono-do instead of the workspace copy"
+ },
+ {
+  "name": "solid-objects-cart",
+  "config": "cardmagic+solid-objects-js/examples/cloudflare/wrangler.jsonc",
+  "args": [
+   "--request",
+   "POST /cart/items {\"sku\":\"a\",\"name\":\"A\",\"priceCents\":100}",
+   "--request",
+   "POST /cart/clear-later"
+  ],
+  "note": "published solid-objects 1.2.3 instead of the repository build"
+ },
+ {
+  "name": "isupmap",
+  "config": "Jaironlanda+isupmap/wrangler.jsonc",
+  "args": [
+   "--request",
+   "QUEUE isupmap-votes {\"serviceId\":\"github\",\"country\":\"NL\",\"ipHash\":\"h{i}\",\"reason\":\"down\",\"ts\":1782000000000}"
+  ],
+  "note": "schema.sql and schema-reports.sql applied as migrations; the two empty database ids filled in"
+ },
+ {
+  "name": "kitchen-frame",
+  "config": "huntsyea+kitchen-frame/dashboard/wrangler.jsonc",
+  "args": [
+   "--traffic",
+   "experiments/public/post-round.mjs"
+  ],
+  "env": {
+   "IDLEBILL_POST": "/api/messages",
+   "IDLEBILL_AUTH": "Bearer test",
+   "IDLEBILL_BODY": "{\"title\":\"m{i}\",\"ttl_minutes\":120}"
+  },
+  "note": "AGENT_TOKEN and DASHBOARD_KEY set to test, empty assets folder added"
+ },
+ {
+  "name": "durabcast",
+  "config": "napolab+durabcast/wrangler.toml",
+  "args": [
+   "--env",
+   "test",
+   "--traffic",
+   "experiments/public/ws-round.mjs"
+  ],
+  "env": {
+   "IDLEBILL_WS": "/rooms/r{i}?uid=u{i}",
+   "IDLEBILL_MSG": "hello {i}"
+  },
+  "note": "hono copied from devDependencies to dependencies, because only production packages are installed"
+ },
+ {
+  "name": "git-on-cloudflare",
+  "config": "zllovesuki+git-on-cloudflare/wrangler.jsonc",
+  "args": [
+   "--request",
+   "QUEUE git-on-cloudflare-repo-maint {\"kind\":\"route-cache-sync\",\"repositoryId\":\"r{i}\",\"namespaceSlug\":\"n\",\"repoSlug\":\"r{i}\",\"enqueuedAt\":1782000000000}"
+  ],
+  "note": "empty dist/client folder added"
+ },
+ {
+  "name": "claros",
+  "config": "claroshq+claros",
+  "skipped": "imports its own packages from dist, so they have to be built first"
+ },
+ {
+  "name": "workers-queue-demo",
+  "config": "ryan-mars+workers-queue-demo",
+  "skipped": "has a build command"
+ },
+ {
+  "name": "openskycam-dashboard",
+  "config": "Deibler+openskycam",
+  "skipped": "has a build command"
+ },
+ {
+  "name": "crickauction-battles",
+  "config": "Shaurya01836+crickauction",
+  "skipped": "every match needs a signed-in Firebase account"
+ },
+ {
+  "name": "whatsapp-mcp",
+  "config": "felipeadeildo+whatsapp-mcp",
+  "skipped": "alarms start only after pairing a WhatsApp account"
+ },
+ {
+  "name": "free-llm-router",
+  "config": "XuexGao+free-llm-router",
+  "skipped": "needs provider accounts"
+ },
+ {
+  "name": "cloudbox",
+  "config": "acoyfellow+cloudbox",
+  "skipped": "main is build output that is not in the repository"
+ },
+ {
+  "name": "spore",
+  "config": "acoyfellow+spore",
+  "skipped": "needs Artifacts and Browser bindings"
+ },
+ {
+  "name": "komodo-alert",
+  "config": "mattsmallman+komodo-alert-to-telegram/wrangler.toml",
+  "args": [
+   "--traffic",
+   "experiments/public/post-round.mjs"
+  ],
+  "env": {
+   "IDLEBILL_POST": "/?api_key=test",
+   "IDLEBILL_AUTH": "Bearer test",
+   "IDLEBILL_BODY": "{\"level\":\"CRITICAL\",\"resolved\":false,\"target\":{\"type\":\"Server\",\"id\":\"s{i}\"},\"data\":{\"type\":\"ServerCpu\",\"data\":{\"id\":\"s{i}\",\"name\":\"s{i}\",\"percentage\":99}}}"
+  },
+  "note": "all secrets set to test"
+ },
+ {
+  "name": "hookforms",
+  "config": "bts-io+hookforms-cloud/wrangler.jsonc",
+  "args": [
+   "--request",
+   "QUEUE hookforms-emails {\"to\":\"a@example.com\",\"subject\":\"s{i}\",\"body\":\"b\",\"text\":\"b\"}"
+  ],
+  "note": "Gmail secrets set to test, empty database and KV ids filled in"
+ },
+ {
+  "name": "usend",
+  "config": "frankfika+usend/wrangler.jsonc",
+  "args": [
+   "--traffic",
+   "experiments/public/post-round.mjs"
+  ],
+  "env": {
+   "IDLEBILL_POST": "https://idlebill.test/api/rooms",
+   "IDLEBILL_AUTH": "none",
+   "IDLEBILL_BODY": "{\"senderPublicKey\":{\"kty\":\"EC\",\"crv\":\"P-256\",\"x\":\"2Jk9XdrI_227YGSqhpm7ERyrVz8pkjUw603UmzPNGtI\",\"y\":\"wE03-yvs8BJqhhhmkjhyslYxoNTUCc8a38l0KVpR3wI\"}}"
+  },
+  "note": "empty dist folder added"
+ },
+ {
+  "name": "amber-approvals",
+  "config": "acoyfellow+amber",
+  "skipped": "imports the repository source, which needs its development packages"
+ },
+ {
+  "name": "tsumugi-basic",
+  "config": "chan-mai+Tsumugi",
+  "skipped": "needs its workspace package built and a second Worker"
+ }
+]

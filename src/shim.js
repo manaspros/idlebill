@@ -534,7 +534,7 @@ export function wrapDurableObject(User, className) {
     }
     __idlebill_ws(name, args) {
       add("do_ws_messages", name === "webSocketMessage" ? 1 : 0);
-      return this.#run((u) => u[name](...args));
+      return this.#run((u) => u[name]?.(...args));
     }
 
     async alarm(info) {
@@ -569,8 +569,8 @@ export function wrapDurableObject(User, className) {
     }
   }
 
+  // Always defined: the Agents SDK sets these on the instance, not the class.
   for (const name of ["webSocketMessage", "webSocketClose", "webSocketError"]) {
-    if (typeof User.prototype[name] !== "function") continue;
     Metered.prototype[name] = function (...args) {
       return this.__idlebill_ws(name, args);
     };

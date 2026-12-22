@@ -1,0 +1,6 @@
+exit 2
+idlebill: The Workers runtime failed to start. There was likely a problem with the workerd binary or your configuration.
+Runtime stderr:
+{"timestamp":"1797979602537","level":"error","source":"src/workerd/server/server\\entry.rs:270","message":"service core:user:durabcast-test: Uncaught TypeError: Incorrect type for map entry 'MAX_IDEMPOTENCY_KEY_LENGTH': the provided value is not of type 'function or ExportedHandler'.","context_depth":0}
+{"timestamp":"1797979602878","level":"error","source":"src/workerd/server/server\\entry.rs:270","message":"Worker \"core:user:idlebill-control\"'s binding \"WORKER\" refers to service \"core:user:durabcast-test\" with a named entrypoint \"__IdlebillControl\", but \"core:user:durabcast-test\" has no such named entrypoint.","context_depth":0}
+{"timestamp":"1797979602878","level":"error","source":"src/workerd/server/server\\entry.rs:270","message":"Worker \"core:entry\"'s binding \"MINIFLARE_PROXY:core:idlebill-control:WORKER\" refers to service \"core:user:durabcast-test\" with a named entrypoint \"__IdlebillControl\", but \"core:user:durabcast-test\" has no such named entrypoint.","context_depth":0}

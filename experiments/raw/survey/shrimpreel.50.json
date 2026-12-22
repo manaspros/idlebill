@@ -1,0 +1,37 @@
+exit 2
+es
+    
+  
+  
+  X [ERROR] Could not resolve "#tanstack-start-entry"
+  
+      node_modules/@tanstack/start-server-core/dist/esm/createStartHandler.js:29:9:
+        29 │     import("#tanstack-start-entry"),
+           ╵            ~~~~~~~~~~~~~~~~~~~~~~~
+  
+    The package import "#tanstack-start-entry" is not defined in this "imports" map:
+  
+      node_modules/@tanstack/start-server-core/package.json:77:13:
+        77 │   "imports": {
+           ╵              ^
+  
+    To fix this, you can add an entry to "alias" in your Wrangler configuration.
+    For more guidance see: http#bundling-issues
+    
+  
+  
+  X [ERROR] Could not resolve "tanstack-start-manifest:v"
+  
+      node_modules/@tanstack/start-server-core/dist/esm/router-manifest.js:14:43:
+        14 │ ... { tsrStartManifest } = await import("tanstack-start-manifest:v");
+           ╵                                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  
+    To fix this, you can add an entry to "alias" in your Wrangler configuration.
+    For more guidance see: http#bundling-issues
+    
+  
+  
+
+
+🪵  Logs were written to "wrangler-2026-12-22_22-52-56_515.log"
+

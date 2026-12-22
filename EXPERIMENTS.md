@@ -10,6 +10,7 @@ Run on 2026-12-23. Windows 11, Node 24.24.0, Miniflare 5.20261217.1, workerd 1.2
 - With 50 rounds of requests instead, one of the 16 failed: `do-taskmanager`, correctly. See section 5.
 - Work per request: `amplify-queue` costs $79.90 per million requests. The nine public setups that did work and stopped cost $1.20 to $25.11.
 - One public project with a loop added by changing one constant: caught in 3 of 3 runs.
+- A wider survey ran 29 more public projects with 1 and 50 rounds. All passed. It turned up one real defect, in a Cloudflare example (small in money), and six bugs in idlebill itself. See section 9.
 - Apart from that demo route, I found no runaway in the public projects. That says nothing about parts my traffic did not reach.
 
 ## 1. Headline: a loop that starts 23 days later
@@ -288,3 +289,211 @@ Fixed before the final numbers above:
 - A PASS did not say when the time limit had cut the watch short (section 7).
 - `QUEUE` traffic recorded a message after sending it. A full batch could be delivered in between, leaving a message that never seemed to arrive (`builds-notifications-queued` with 50 messages).
 - The first per-request gate failed Workers that poll by design (section 5).
+
+Found by the wider survey (section 9), after the numbers in sections 1 to 5 were taken:
+
+- **WebSocket messages were lost** for objects that set `webSocketMessage` on the instance instead of the class. The Agents SDK 0.38 does this, so its agents looked idle because they never got the message (`agents-push-notifications`). `agents-starter` in section 4 used an older version and did get its messages.
+- D1 migrations were not applied, so Workers met an empty database (`omnimail`, `isupmap`).
+- A queue working off its backlog was priced as if it went on all month (`omnimail`).
+- A FAIL did not say when the time limit had cut the watch short (`agents-playground`).
+- With `--json`, notices from Wrangler could end up in the output, before the JSON.
+- Requests given without `--request` were ignored without a word. Now that is an error.
+
+## 9. A wider survey
+
+The rule for choosing projects was written and committed before any of them ran: [experiments/SELECTION.md](experiments/SELECTION.md). Each project ran once with 1 round of requests and once with 50, one at a time, for up to 10 s of real time after the traffic.
+
+```
+node scripts/survey.mjs
+```
+
+| | projects |
+| --- | --- |
+| looked at | 75 |
+| not a match after reading the source (`yaos`, `noteflare`, `actors-playground`) | 3 |
+| not run, reasons below | 40 |
+| would not bundle or start | 3 |
+| **ran at both sizes** | **29**, from 25 repositories; 8 are Cloudflare's own |
+| PASS at both sizes | 29 |
+| FAIL | 0 |
+| INCONCLUSIVE | 0 |
+
+With the 13 from section 4 that makes 42 public projects. 29 new ones is one short of the 30 I aimed for.
+
+| project | rounds | status | responses | after traffic | watched | alarms | deliveries | usd/month idle | usd/million requests | main error |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| chatgpt-plugin-scheduler | 1 | PASS | 1x200 (queue) | decaying | 40.3s | 0 | 1 | 0.0000 | 0.80 (mixed) |  |
+| chatgpt-plugin-scheduler | 50 | PASS | 50x200 (queue) | decaying | 40.2s | 0 | 50 | 0.0000 | 0.80 (mixed) |  |
+| open-orange-jobs | 1 | PASS | 1x200 (queue) | stopped | 5.0s | 0 | 3 | 0.0000 | 7.80 |  |
+| open-orange-jobs | 50 | PASS | 50x200 (queue) | stopped | 1.3s | 0 | 150 | 0.0000 | 7.80 |  |
+| helloesp | 1 | PASS | 1x200 | steady | 1.12h | 134 | 0 | 0.1898 | 47.54 (mixed) |  |
+| helloesp | 50 | PASS | 50x200 | steady | 1.18h | 142 | 0 | 0.1902 | 1.28 (mixed) |  |
+| partykit-alarm-restart | 1 | PASS | 2x200 | stopped | 5.2s | 2 | 0 | 0.0000 | 4.12 |  |
+| partykit-alarm-restart | 50 | PASS | 100x200 | stopped | 5.2s | 100 | 0 | 0.0000 | 4.12 |  |
+| agents-push-notifications | 1 | PASS | 1x101 | stopped | 59.8s | 1 | 0 | 0.0000 | 38.13 |  |
+| agents-push-notifications | 50 | PASS | 50x101 | stopped | 59.0s | 50 | 0 | 0.0000 | 37.83 |  |
+| partykit-todo-sync | 1 | PASS | 1x101 | steady | 45.0d | 45 | 0 | 0.0000 | 7.89 (mixed) |  |
+| partykit-todo-sync | 50 | PASS | 50x101 | steady | 28.0d | 1365 | 0 | 0.0017 | 9.31 (mixed) |  |
+| agents-playground | 1 | PASS | 1x101 | stopped | 0.25h | 31 | 0 | 0.0000 | 194.63 |  |
+| agents-playground | 50 | PASS | 50x101 | stopped | 0.25h | 1556 | 0 | 0.0000 | 195.21 |  |
+| agents-nightly-perf | 1 | PASS | 1x200 | stopped | 0.2s | 1 | 0 | 0.0000 | 33.67 |  |
+| agents-nightly-perf | 50 | PASS | 50x200 | stopped | 0.2s | 50 | 0 | 0.0000 | 33.49 |  |
+| agents-nightly-upgrade | 1 | PASS | 1x200 | stopped | 60.0s | 1 | 0 | 0.0000 | 44.35 |  |
+| agents-nightly-upgrade | 50 | PASS | 50x200 | stopped | 0.02h | 50 | 0 | 0.0000 | 44.08 |  |
+| letterdrop | 1 | PASS | 1x200 (queue) | stopped | 31.0s | 0 | 1 | 0.0000 | 1.20 |  |
+| letterdrop | 50 | PASS | 50x200 (queue) | stopped | 0.3s | 0 | 50 | 0.0000 | 1.20 |  |
+| frostbase-storage | 1 | PASS | 1x200 1x201 | steady | 45.0d | 44 | 0 | 0.0001 | 54.42 (mixed) |  |
+| frostbase-storage | 50 | PASS | 50x200 50x201 | steady | 12.0d | 576 | 0 | 0.0062 | 54.14 (mixed) |  |
+| second-brain-mcp | 1 | PASS | 1x200 (queue) | stopped | 0.10h | 0 | 7 | 0.0000 | 5.40 |  |
+| second-brain-mcp | 50 | PASS | 50x200 (queue) | stopped | 0.09h | 0 | 350 | 0.0000 | 5.40 |  |
+| punctual | 1 | PASS | 1x404 1x200 (queue) | stopped | 5.5s | 0 | 1 | 0.0000 | 0.75 |  |
+| punctual | 50 | PASS | 50x404 50x200 (queue) | stopped | 0.2s | 0 | 50 | 0.0000 | 0.75 |  |
+| pi-durable-cloudflare | 1 | PASS | 1x101 | stopped | 0.4s | 0 | 0 | 0.0000 | 104.96 |  |
+| pi-durable-cloudflare | 50 | PASS | 50x101 | stopped | 0.4s | 0 | 0 | 0.0000 | 104.85 |  |
+| omnimail | 1 | PASS | 1x200 (queue) | stopped | 0.2s | 0 | 1 | 0.0000 | 1.20 |  |
+| omnimail | 50 | PASS | 50x200 (queue) | stopped | 0.2s | 0 | 50 | 0.0000 | 1.20 |  |
+| relay-kit | 1 | PASS | 1x101 | stopped | 59.5s | 1 | 0 | 0.0000 | 2.61 |  |
+| relay-kit | 50 | PASS | 50x101 | stopped | 59.8s | 50 | 0 | 0.0000 | 2.60 |  |
+| workers-sdk-dev-registry | 1 | PASS | 1x200 (queue) | stopped | 0.3s | 0 | 1 | 0.0000 | 1.20 |  |
+| workers-sdk-dev-registry | 50 | PASS | 50x200 (queue) | stopped | 0.3s | 0 | 50 | 0.0000 | 1.20 |  |
+| agentpeerchat | 1 | PASS | 1x200 3x201 | stopped | 0.13h | 5 | 0 | 0.0000 | 16.40 |  |
+| agentpeerchat | 50 | PASS | 50x200 101x201 | stopped | 0.13h | 250 | 0 | 0.0000 | 19.05 |  |
+| lofi-lobby | 1 | PASS | 1x101 | stopped | 0.2s | 0 | 0 | 0.0000 | 4.52 |  |
+| lofi-lobby | 50 | PASS | 50x101 | stopped | 0.3s | 0 | 0 | 0.0000 | 3.11 |  |
+| elm-chat | 1 | PASS | 1x201 | stopped | 0.17h | 1 | 0 | 0.0000 | 3.62 |  |
+| elm-chat | 50 | PASS | 50x201 | stopped | 0.17h | 50 | 0 | 0.0000 | 3.61 |  |
+| wdl-do-demo | 1 | PASS | 1x200 | stopped | 0.04h | 7 | 0 | 0.0000 | 2.79 | Room: SQL is not enabled for this Durable Object class. To enable it,  |
+| wdl-do-demo | 50 | PASS | 50x200 | stopped | 0.04h | 350 | 0 | 0.0000 | 2.52 | Room: SQL is not enabled for this Durable Object class. To enable it,  |
+| hono-do-batcher | 1 | PASS | 1x200 | stopped | 10.2s | 1 | 0 | 0.0000 | 8.71 |  |
+| hono-do-batcher | 50 | PASS | 50x200 | stopped | 9.2s | 1 | 0 | 0.0000 | 2.58 |  |
+| solid-objects-cart | 1 | PASS | 1x200 1x202 | stopped | 30.0d | 4 | 0 | 0.0000 | 49.77 |  |
+| solid-objects-cart | 50 | PASS | 50x200 50x202 | stopped | 30.0d | 102 | 0 | 0.0000 | 30.84 |  |
+| isupmap | 1 | PASS | 1x200 (queue) | stopped | 0.02h | 0 | 1 | 0.0000 | 9.21 |  |
+| isupmap | 50 | PASS | 50x200 (queue) | stopped | 0.02h | 0 | 50 | 0.0000 | 4.30 |  |
+| kitchen-frame | 1 | PASS | 1x201 | stopped | 2.00h | 1 | 0 | 0.0000 | 3.61 |  |
+| kitchen-frame | 50 | PASS | 20x201 30x429 | stopped | 2.00h | 20 | 0 | 0.0000 | 2.10 |  |
+| git-on-cloudflare | 1 | PASS | 1x200 (queue) | stopped | 0.2s | 0 | 1 | 0.0000 | 6.20 |  |
+| git-on-cloudflare | 50 | PASS | 50x200 (queue) | stopped | 0.2s | 0 | 50 | 0.0000 | 6.20 |  |
+| komodo-alert | 1 | PASS | 1x200 | stopped | 0.03h | 3 | 0 | 0.0000 | 8.14 |  |
+| komodo-alert | 50 | PASS | 50x200 | stopped | 0.03h | 104 | 0 | 0.0000 | 8.10 |  |
+| hookforms | 1 | PASS | 1x200 (queue) | stopped | 0.22h | 0 | 5 | 0.0000 | 3.60 |  |
+| hookforms | 50 | PASS | 50x200 (queue) | stopped | 0.21h | 0 | 250 | 0.0000 | 3.60 |  |
+| usend | 1 | PASS | 1x201 | stopped | 1.00h | 3 | 0 | 0.0000 | 8.50 |  |
+| usend | 50 | PASS | 30x201 20x429 | stopped | 1.00h | 61 | 0 | 0.0000 | 5.94 |  |
+
+### What I followed up
+
+**`cloudflare/partykit`, `fixtures/todo-sync`: a real defect, small in money.** The projected cost grew with traffic, and the alarm never stopped: 45 alarms in 45 idle days for one room.
+
+- `src/server.ts:89`: `onAlarm()` deletes old todos through `sql2()`. `sql2()` books an alarm 24 hours ahead for every insert, update and delete (line 27). So the cleanup books the next cleanup, and each room that was ever written to wakes once a day for good.
+- `src/server.ts:90`: the cleanup compares `deleted_at` with a number of milliseconds. `deleted_at` is set with `CURRENT_TIMESTAMP` (line 78), which SQLite stores as text, and text is never smaller than a number. No deleted todo is ever removed.
+- Checked twice: with the survey runs, and with a separate script that calls the fixture's own handlers in workerd and reads the rows back. A todo deleted 24 hours ago was still there and a new alarm was set. With a five line fix it was gone, newer ones stayed, and no alarm was set.
+- idlebill could only find the first half. It counts work; it cannot know that a `DELETE` was meant to match something.
+
+**`frostbase-storage`: intended.** Each project's storage agent wakes once a day to clear abandoned uploads (`agents/storage/src/agent.ts:377`, booked with `idempotent: true`, so repeats do not pile up). 50 projects cost 50 times as much as one: $0.006 a month.
+
+**`helloesp`: intended.** `worker/worker.js:4038` re-arms every 30 seconds. The comment above it says why and gives the cost. It is one object, so 1 and 50 rounds both project $0.19 a month.
+
+**`agents-playground`: a false FAIL, caused by a short watch.** With 50 rounds and 10 s of real time it failed at $23.00 a month. Its agents delete themselves 15 minutes after the last visitor leaves (`examples/playground/src/shared/playground-agent.ts:3`), and the run had only covered the first 3.7 minutes. Watched for longer, it stops after 15 minutes and passes. That is the row in the table; the first result is in `experiments/raw/survey-playground-50-short-watch.json`. A FAIL now says when the time limit cut the watch short.
+
+**`omnimail`: a false FAIL, caused by idlebill.** Its consumer refuses to work until every D1 migration is recorded, and idlebill applied none. With 50 rounds the retries were priced as if they went on all month: $51.04. idlebill now applies migrations, and a queue that is only working off its backlog is INCONCLUSIVE instead of FAIL.
+
+**`chatgpt-plugin-scheduler`: a weakness that ends by itself.** `shared/github.js:85` retries a failing GitHub call up to 100 times inside one queue delivery, doubling the wait with no upper limit. If GitHub stays down, the wait passes the 15 minutes a queue consumer may run, long before 100 tries. The delivery is then cut off and the queue's own retries take over. That costs time, not money, and the example is from 2024, so I left it.
+
+**`wdl-do-demo`: does not suit workerd.** It is written for another runtime and uses SQL in a class declared with `new_classes`, which workerd refuses. The alarm fails 7 times and stops, as documented.
+
+### How far to trust it
+
+- **29 passes are not 29 clean projects.** I sent the shortest route to one alarm or queue in each. Other routes were not tried.
+- In two projects no alarm ran. `pi-durable-cloudflare` needs a language model to get that far, so only a session was opened. `lofi-lobby` cancels its alarm when the last visitor leaves.
+- In `chatgpt-plugin-scheduler`, `git-on-cloudflare`, `punctual` and `second-brain-mcp` the queue consumer ran but the Durable Object did not.
+- Outbound calls got a 503, so mostly the failure paths ran.
+- **Not random, and not quite in order.** Near the end I took community projects with few packages first, because each install costs time. About 20 matching community repositories were never reached, among them `diffinery`, `do-computer`, `concile`, `cfw-mailbox`, `unprice`, `dsh-edge` and `TinyFloor`. 8 clones failed.
+- The Worker examples in `workers-sdk` that use `cloudflare.config.ts` have no Wrangler config, so the rule leaves them out.
+
+### Projects that ran
+
+| project | source | commit | config | changes |
+| --- | --- | --- | --- | --- |
+| chatgpt-plugin-scheduler | github.com/cloudflare/chatgpt-plugin | 9106aece | example-retrieval-plugin/scheduler/wrangler.toml |  |
+| open-orange-jobs | github.com/rivet-dev/open-orange | a1e9654f | examples/multi-worker/jobs/wrangler.jsonc |  |
+| helloesp | github.com/Tech1k/helloesp | a07b7fcb | worker/wrangler.toml |  |
+| partykit-alarm-restart | github.com/cloudflare/partykit | f0a2e97d | fixtures/alarm-restart-e2e/wrangler.jsonc |  |
+| agents-push-notifications | github.com/cloudflare/agents | 85980c88 | examples/push-notifications/wrangler.jsonc | added an empty assets folder and assets.directory, which the Vite plugin normally fills in; throwaway VAPID keys generated locally, because the text test is rejected |
+| partykit-todo-sync | github.com/cloudflare/partykit | f0a2e97d | fixtures/todo-sync/wrangler.jsonc |  |
+| agents-playground | github.com/cloudflare/agents | 85980c88 | examples/playground/wrangler.jsonc | added an empty assets folder and assets.directory, which the Vite plugin normally fills in; watched for up to 90 s instead of 10 s, because with 10 s the 50-round run ended before the agents delete themselves and gave a false FAIL at $23/month |
+| agents-nightly-perf | github.com/cloudflare/agents | 85980c88 | nightly/perf/wrangler.jsonc |  |
+| agents-nightly-upgrade | github.com/cloudflare/agents | 85980c88 | nightly/upgrade/wrangler.jsonc | PROBE_KEY=test |
+| letterdrop | github.com/i365dev/LetterDrop | 0a6ab27d | app/wrangler.toml | added main (it is passed on the command line in package.json); node_compat replaced by nodejs_compat |
+| frostbase-storage | github.com/frostbase-dev/frostbase | 6060592f | agents/storage/wrangler.jsonc |  |
+| second-brain-mcp | github.com/YudiG12/second-brain-mcp | a3c2f06a | wrangler.jsonc |  |
+| punctual | github.com/CCCrafts/punctual | 379d67da | wrangler.toml | ENCRYPTION_KEY_V1 and SIGNING_KEY set to test; placeholder BASE_URL filled in |
+| pi-durable-cloudflare | github.com/earendil-works/pi-durable-cloudflare | b68bf924 | wrangler.jsonc | added an empty assets folder and assets.directory, which the Vite plugin normally fills in |
+| omnimail | github.com/mibgb65-cloud/OmniMail | 49442e11 | wrangler.jsonc | added an empty dist folder |
+| relay-kit | github.com/nanami-0713/relay-kit | d74e224e | workers/relay/wrangler.toml |  |
+| workers-sdk-dev-registry | github.com/cloudflare/workers-sdk | ba7384c8 | fixtures/dev-registry/wrangler.worker-entrypoint.jsonc |  |
+| agentpeerchat | github.com/AgenticsWorks/AgentPeerChat | 9edfadf1 | wrangler.jsonc | SETUP_SECRET is the text test repeated, because 24 characters are required |
+| lofi-lobby | github.com/YudiG12/lofi-lobby | 0f719f33 | wrangler.toml | empty dist folder added |
+| elm-chat | github.com/shawnbure/elm-chat | 4c3c46ca | wrangler.jsonc | its unpublished shared package copied into node_modules, empty web folder added |
+| wdl-do-demo | github.com/wdl-dev/wdl | 56558672 | examples/do-demo/wrangler.toml | written for the wdl runtime: it uses SQL in a class declared with new_classes, which workerd refuses, so its alarm fails and is retried until workerd gives up |
+| hono-do-batcher | github.com/sor4chi/hono-do | 4a1526f9 | examples/batcher/wrangler.toml | main added (the project passes it on the command line); published hono-do instead of the workspace copy |
+| solid-objects-cart | github.com/cardmagic/solid-objects-js | 938cd5b1 | examples/cloudflare/wrangler.jsonc | published solid-objects 1.2.3 instead of the repository build |
+| isupmap | github.com/Jaironlanda/isupmap | 2034a155 | wrangler.jsonc | schema.sql and schema-reports.sql applied as migrations; the two empty database ids filled in |
+| kitchen-frame | github.com/huntsyea/kitchen-frame | 8a5305ad | dashboard/wrangler.jsonc | AGENT_TOKEN and DASHBOARD_KEY set to test, empty assets folder added |
+| git-on-cloudflare | github.com/zllovesuki/git-on-cloudflare | 9c6b4b18 | wrangler.jsonc | empty dist/client folder added |
+| komodo-alert | github.com/mattsmallman/komodo-alert-to-telegram | fa412c80 | wrangler.toml | all secrets set to test |
+| hookforms | github.com/bts-io/hookforms-cloud | 953781d4 | wrangler.jsonc | Gmail secrets set to test, empty database and KV ids filled in |
+| usend | github.com/frankfika/usend | 022ea2dc | wrangler.jsonc | empty dist folder added |
+
+### Would not bundle or start
+
+| project | source | commit | reason |
+| --- | --- | --- | --- |
+| resolvehq | github.com/mirza-rizvi/ResolveHQ | f8387462 | does not bundle: its entry imports `resolve-server/app`, which its own build provides |
+| shrimpreel | github.com/qianshuixia/shrimpreel | 6283f71d | does not bundle: it needs a module that only the TanStack Start build creates |
+| durabcast | github.com/napolab/durabcast | 4a0b58e5 | does not start: its entry file also exports a number, and workerd accepts only handlers there |
+
+### Not run
+
+| project | source | commit | reason |
+| --- | --- | --- | --- |
+| ai-brand-visibility-template | github.com/cloudflare/templates | 9674298a | its entry imports a module that only a framework build creates (virtual:react-router/server-build), so Wrangler cannot bundle the source |
+| voice-agent-template | github.com/cloudflare/templates | 9674298a | schedules only after a voice conversation, which needs Workers AI |
+| agents-voice-agent | github.com/cloudflare/agents | 85980c88 | schedules only when a language model calls its reminder tool; also did not install in 3 minutes |
+| agent-think | github.com/cloudflare/agents | 85980c88 | needs containers |
+| meet | github.com/cloudflare/meet | ed9d95f1 | main is ./build/index.js, the output of a Remix build; joining a room also needs a Calls app |
+| computer-think-compare-runtimes | github.com/cloudflare/computer | bb1cb941 | needs containers |
+| containers-demos-compute | github.com/cloudflare/containers-demos | 6565f8e7 | needs containers |
+| containers-demos-load-balancer | github.com/cloudflare/containers-demos | 6565f8e7 | needs containers |
+| containers-demos-sqlite | github.com/cloudflare/containers-demos | 6565f8e7 | needs containers |
+| vibesdk | github.com/cloudflare/vibesdk | 32c9e429 | needs containers |
+| cloudflare-os-gatekeepers | github.com/cloudflare/cloudflare-os | 0d5a5722 | reachable only by RPC from another Worker, after signing in to a provider; the HTTP route returns a fixed text |
+| codra | github.com/devarshishimpi/codra | d4de4d48 | the queue handler starts by opening Postgres through Hyperdrive |
+| talorys | github.com/rociiu/talorys | 957e72db | needs an unpublished workspace package, and a login |
+| free4chat | github.com/i365dev/free4chat | 72fd580a | its entry imports a module that only a framework build creates (.open-next/worker.js), so Wrangler cannot bundle the source |
+| discohook | github.com/discohook/discohook | eb0442f4 | its entry imports a module that only a framework build creates (virtual:react-router/server-build), so Wrangler cannot bundle the source |
+| cloudmail | github.com/cloudmail-hq/cloudmail | 8b7a52b0 | its entry imports a module that only a framework build creates (virtual:react-router/server-build), so Wrangler cannot bundle the source |
+| mailflare | github.com/coworkinc/mailflare | 6bd59fee | its entry imports a module that only a framework build creates (vinext), so Wrangler cannot bundle the source |
+| nextjs-saas-template | github.com/LubomirGeorgiev/cloudflare-workers-nextjs-saas-template | bafd1a74 | its entry imports a module that only a framework build creates (vinext), so Wrangler cannot bundle the source |
+| microfeed | github.com/microfeed/microfeed | 7d9da1b8 | its entry imports a module that only a framework build creates (@astrojs/cloudflare), so Wrangler cannot bundle the source |
+| insightflare | github.com/RavelloH/InsightFlare | 5a8bfd2e | its entry imports a module that only a framework build creates (@tanstack/react-start), so Wrangler cannot bundle the source |
+| caldrin-search-oss | github.com/ankurmans/caldrin-search-oss | c74602f7 | its entry imports a module that only a framework build creates (@tanstack/react-start), so Wrangler cannot bundle the source |
+| flaremo | github.com/realchendahuang/FlareMo | ad67a748 | pnpm workspace: its own packages are not published, and it was not installed in the time available |
+| chmonitor | github.com/chmonitor/chmonitor | e34129f6 | pnpm workspace: not installed in the time available |
+| edge-search | github.com/renruyi/edge-search | dcc4c3f8 | pnpm workspace: not installed in the time available |
+| vertov-screen-recorder | github.com/ankurmans/vertov-screen-recorder | 619cd2d8 | needs containers |
+| synch | github.com/hjinco/synch | 1ceaf016 | custom build command |
+| cloudssh | github.com/newbietan/CloudSSH | f29ebd8d | custom build command |
+| scroll-remote | github.com/shizaishiwo323/scroll-remote | 097e2001 | custom build command |
+| nodewarden | github.com/shuaiplus/nodewarden | b5931f9c | custom build command |
+| classifier-dev | github.com/mrmps/classifier-dev | f39f8816 | the only alarm is in paid long-context jobs, which need a funded account |
+| claros | github.com/claroshq/claros | 2d33c072 | imports its own packages from dist, so they have to be built first |
+| workers-queue-demo | github.com/ryan-mars/workers-queue-demo | d0ea3800 | has a build command |
+| openskycam-dashboard | github.com/Deibler/openskycam | 561e80d3 | has a build command |
+| crickauction-battles | github.com/Shaurya01836/crickauction | 7de80585 | every match needs a signed-in Firebase account |
+| whatsapp-mcp | github.com/felipeadeildo/whatsapp-mcp | 5bc34ea5 | alarms start only after pairing a WhatsApp account |
+| free-llm-router | github.com/XuexGao/free-llm-router | 9ba964dd | needs provider accounts |
+| cloudbox | github.com/acoyfellow/cloudbox | 4696c72f | main is build output that is not in the repository |
+| spore | github.com/acoyfellow/spore | 9f6bb8ae | needs Artifacts and Browser bindings |
+| amber-approvals | github.com/acoyfellow/amber | 711c1aea | imports the repository source, which needs its development packages |
+| tsumugi-basic | github.com/chan-mai/Tsumugi | 70beefb7 | needs its workspace package built and a second Worker |

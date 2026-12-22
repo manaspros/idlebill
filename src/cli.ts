@@ -64,10 +64,14 @@ try {
     console.log(HELP);
     process.exit(0);
   }
+  if (positionals.length > 1) throw new Error(`unexpected argument "${positionals[1]}"; requests go after --request`);
   const config = positionals[0] ?? ["wrangler.jsonc", "wrangler.json", "wrangler.toml"].find((f) => existsSync(f));
   if (!config || !existsSync(config)) throw new Error(config ? `no such file: ${config}` : "no wrangler config found here");
   const budget = number("budget", v.budget);
   const maxPerMillion = v["max-per-million"] === undefined ? undefined : number("max-per-million", v["max-per-million"]);
+  // Wrangler prints notices with console.log; keep them out of the JSON.
+  const print = console.log;
+  if (v.json) console.log = console.error;
   const result = await run({
     config, env: v.env, requests: v.request ?? ["GET /"], count: number("count", v.count), traffic: v.traffic,
     windowMs: time(v.window ?? "45d"), windowRequired: v.window !== undefined, maxRealMs: time(v["max-real"]), warp: !v["real-time"],
@@ -76,7 +80,7 @@ try {
   const idle = judge(result, budget, v["must-stop"]);
   const amplification = maxPerMillion === undefined ? undefined : judgePerRequest(result, maxPerMillion);
   const status = worst([idle.status, ...(amplification ? [amplification.status] : [])]);
-  console.log(v.json ? JSON.stringify({ status, verdicts: { idle, perRequest: amplification }, budget, maxPerMillion, ...result }, null, 2) : render(result, budget, v["must-stop"], maxPerMillion));
+  print(v.json ? JSON.stringify({ status, verdicts: { idle, perRequest: amplification }, budget, maxPerMillion, ...result }, null, 2) : render(result, budget, v["must-stop"], maxPerMillion));
   process.exitCode = exitCode[status];
 } catch (e) {
   console.error(`idlebill: ${e instanceof Error ? e.message : e}`);

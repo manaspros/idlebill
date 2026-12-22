@@ -1,0 +1,3 @@
+CREATE TRIGGER log_job AFTER INSERT ON jobs BEGIN
+  INSERT INTO job_log (id) VALUES (new.id);
+END;

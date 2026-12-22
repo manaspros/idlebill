@@ -6,7 +6,15 @@ export type Status = "PASS" | "FAIL" | "INCONCLUSIVE";
 export function judge(r: Result, budget: number, mustStop = false): { status: Status; reason: string } {
   const a = r.analysis;
   const usd = a.usdPerMonth;
-  if (usd > budget) return { status: "FAIL", reason: `projected ${money(usd)}/month while idle is over the ${money(budget)} budget` };
+  if (usd > budget && draining(r)) {
+    return { status: "INCONCLUSIVE", reason: `the consumers were still working through messages that were already queued, and nothing sent new ones, so this ends by itself; it needs a longer --max-real to finish` };
+  }
+  // The wall-clock limit came first. What happens after it was not seen.
+  const seen = r.ended === "time limit" ? `only ${duration(a.idleMs)} of the ${duration(r.windowMs)} window was watched before --max-real ran out` : "";
+  if (usd > budget) {
+    const reason = `projected ${money(usd)}/month while idle is over the ${money(budget)} budget`;
+    return { status: "FAIL", reason: seen ? `${reason}; ${seen}` : reason };
+  }
   const ok = Object.entries(r.traffic.statuses).some(([s]) => Number.parseInt(s) < 400);
   if (Object.keys(r.traffic.statuses).length > 0 && !ok) {
     return { status: "INCONCLUSIVE", reason: `every request failed (${statuses(r)}), so the Worker may not have done its real work` };
@@ -18,11 +26,16 @@ export function judge(r: Result, budget: number, mustStop = false): { status: St
   if (a.trend === "stopped") return { status: "PASS", reason: "nothing is scheduled, queued or running any more" };
   if (mustStop) return { status: "FAIL", reason: `still active while idle, and --must-stop is set (${money(usd)}/month)` };
   const reason = `still active, but ${money(usd)}/month is within the ${money(budget)} budget`;
-  if (r.ended !== "time limit") return { status: "PASS", reason };
-  // The wall-clock limit came first. A loop that starts later was not seen.
-  const seen = `only ${duration(a.idleMs)} of the ${duration(r.windowMs)} window was watched before --max-real ran out`;
+  if (!seen) return { status: "PASS", reason };
   if (r.windowRequired) return { status: "INCONCLUSIVE", reason: seen };
   return { status: "PASS", reason: `${reason}; ${seen}` };
+}
+
+/** Only deliveries left. Each message has a limited number of retries, so they run out. */
+function draining(r: Result): boolean {
+  const c = r.analysis.tailCounts;
+  const refill = ["queue_sends", "alarms", "worker_requests", "do_ws_messages", "timer_ticks"];
+  return (c.queue_deliveries ?? 0) > 0 && refill.every((k) => !c[k]) && !r.deadLetterCycle;
 }
 
 /** Separate from the idle verdict: did one request set off too much work? */

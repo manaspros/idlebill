@@ -1,0 +1,260 @@
+{
+  "status": "PASS",
+  "verdicts": {
+    "idle": {
+      "status": "PASS",
+      "reason": "nothing is scheduled, queued or running any more"
+    }
+  },
+  "budget": 5,
+  "worker": "agentpeerchat",
+  "mode": "virtual clock",
+  "traffic": {
+    "sent": 151,
+    "statuses": {
+      "200": 50,
+      "201": 101
+    },
+    "counts": {
+      "worker_requests": 151,
+      "do_requests": 191,
+      "do_ws_messages": 0,
+      "do_active_ms": 1242,
+      "do_rows_read": 472,
+      "do_rows_written": 412,
+      "queue_ops": 0,
+      "kv_reads": 0,
+      "kv_writes": 0,
+      "kv_deletes": 0,
+      "kv_lists": 0,
+      "d1_rows_read": 4766,
+      "d1_rows_written": 1558,
+      "service_calls": 0,
+      "alarms": 41,
+      "alarm_retries": 0,
+      "queue_sends": 0,
+      "queue_deliveries": 0,
+      "queue_dead_lettered": 0,
+      "do_constructions": 51,
+      "timer_ticks": 0,
+      "d1_unmetered_calls": 0
+    }
+  },
+  "analysis": {
+    "trend": "stopped",
+    "idleMs": 451408,
+    "growing": false,
+    "idleCounts": {
+      "worker_requests": 0,
+      "do_requests": 209,
+      "do_ws_messages": 0,
+      "do_active_ms": 2809,
+      "do_rows_read": 628,
+      "do_rows_written": 788,
+      "queue_ops": 0,
+      "kv_reads": 0,
+      "kv_writes": 0,
+      "kv_deletes": 0,
+      "kv_lists": 0,
+      "d1_rows_read": 623,
+      "d1_rows_written": 0,
+      "service_calls": 0,
+      "alarms": 209,
+      "alarm_retries": 0,
+      "queue_sends": 0,
+      "queue_deliveries": 0,
+      "queue_dead_lettered": 0,
+      "do_constructions": 200,
+      "timer_ticks": 0,
+      "d1_unmetered_calls": 0
+    },
+    "tailCounts": {
+      "worker_requests": 0,
+      "do_requests": 49,
+      "do_ws_messages": 0,
+      "do_active_ms": 587,
+      "do_rows_read": 148,
+      "do_rows_written": 148,
+      "queue_ops": 0,
+      "kv_reads": 0,
+      "kv_writes": 0,
+      "kv_deletes": 0,
+      "kv_lists": 0,
+      "d1_rows_read": 146,
+      "d1_rows_written": 0,
+      "service_calls": 0,
+      "alarms": 49,
+      "alarm_retries": 0,
+      "queue_sends": 0,
+      "queue_deliveries": 0,
+      "queue_dead_lettered": 0,
+      "do_constructions": 49,
+      "timer_ticks": 0,
+      "d1_unmetered_calls": 0
+    },
+    "tailMs": 5947,
+    "rateRatio": 22.939705944173532,
+    "rowsPerEvent": [
+      3,
+      3.020408163265306
+    ],
+    "lastActivityMs": 451088,
+    "lines": [
+      {
+        "id": "worker_requests",
+        "label": "Worker requests",
+        "perHour": 0,
+        "perMonth": 0,
+        "usd": 0,
+        "usdAfterIncluded": 0
+      },
+      {
+        "id": "do_requests",
+        "label": "DO requests (incl. alarms)",
+        "perHour": 0,
+        "perMonth": 0,
+        "usd": 0,
+        "usdAfterIncluded": 0
+      },
+      {
+        "id": "do_gb_seconds",
+        "label": "DO duration (GB-s)",
+        "perHour": 0,
+        "perMonth": 0,
+        "usd": 0,
+        "usdAfterIncluded": 0
+      },
+      {
+        "id": "do_rows_read",
+        "label": "DO SQLite rows read",
+        "perHour": 0,
+        "perMonth": 0,
+        "usd": 0,
+        "usdAfterIncluded": 0
+      },
+      {
+        "id": "do_rows_written",
+        "label": "DO SQLite rows written",
+        "perHour": 0,
+        "perMonth": 0,
+        "usd": 0,
+        "usdAfterIncluded": 0
+      },
+      {
+        "id": "queue_ops",
+        "label": "Queue operations",
+        "perHour": 0,
+        "perMonth": 0,
+        "usd": 0,
+        "usdAfterIncluded": 0
+      },
+      {
+        "id": "kv_reads",
+        "label": "KV keys read",
+        "perHour": 0,
+        "perMonth": 0,
+        "usd": 0,
+        "usdAfterIncluded": 0
+      },
+      {
+        "id": "kv_writes",
+        "label": "KV keys written",
+        "perHour": 0,
+        "perMonth": 0,
+        "usd": 0,
+        "usdAfterIncluded": 0
+      },
+      {
+        "id": "kv_deletes",
+        "label": "KV keys deleted",
+        "perHour": 0,
+        "perMonth": 0,
+        "usd": 0,
+        "usdAfterIncluded": 0
+      },
+      {
+        "id": "kv_lists",
+        "label": "KV list requests",
+        "perHour": 0,
+        "perMonth": 0,
+        "usd": 0,
+        "usdAfterIncluded": 0
+      },
+      {
+        "id": "d1_rows_read",
+        "label": "D1 rows read",
+        "perHour": 0,
+        "perMonth": 0,
+        "usd": 0,
+        "usdAfterIncluded": 0
+      },
+      {
+        "id": "d1_rows_written",
+        "label": "D1 rows written",
+        "perHour": 0,
+        "perMonth": 0,
+        "usd": 0,
+        "usdAfterIncluded": 0
+      }
+    ],
+    "usdPerMonth": 0,
+    "usdPerMonthAfterIncluded": 0
+  },
+  "perRequest": {
+    "ended": true,
+    "drainMs": 451408,
+    "counts": {
+      "worker_requests": 1,
+      "do_requests": 2.6490066225165565,
+      "do_ws_messages": 0,
+      "do_active_ms": 26.827814569536425,
+      "do_rows_read": 7.28476821192053,
+      "do_rows_written": 7.947019867549669,
+      "queue_ops": 0,
+      "kv_reads": 0,
+      "kv_writes": 0,
+      "kv_deletes": 0,
+      "kv_lists": 0,
+      "d1_rows_read": 35.688741721854306,
+      "d1_rows_written": 10.317880794701987,
+      "service_calls": 0,
+      "alarms": 1.6556291390728477,
+      "alarm_retries": 0,
+      "queue_sends": 0,
+      "queue_deliveries": 0,
+      "queue_dead_lettered": 0,
+      "do_constructions": 1.6622516556291391,
+      "timer_ticks": 0,
+      "d1_unmetered_calls": 0
+    },
+    "units": {
+      "worker_requests": 1,
+      "do_requests": 2.6490066225165565,
+      "do_gb_seconds": 0.003433960264900663,
+      "do_rows_read": 7.28476821192053,
+      "do_rows_written": 7.947019867549669,
+      "queue_ops": 0,
+      "kv_reads": 0,
+      "kv_writes": 0,
+      "kv_deletes": 0,
+      "kv_lists": 0,
+      "d1_rows_read": 35.688741721854306,
+      "d1_rows_written": 10.317880794701987
+    },
+    "usdPerMillion": 19.04814966887417
+  },
+  "ended": "quiet",
+  "windowMs": 3888000000,
+  "windowRequired": false,
+  "realMs": 4831.483999999999,
+  "clockJumps": 209,
+  "activeObjects": 0,
+  "objects": 51,
+  "heldTimers": 0,
+  "outboundCalls": 250,
+  "errors": [],
+  "warnings": [],
+  "neverRan": [],
+  "handlers": 1,
+  "deadLetterCycle": false
+}
