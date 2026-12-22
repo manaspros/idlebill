@@ -1,0 +1,19 @@
+{
+  "read_on": "2026-12-23",
+  "plan": "Workers Paid, USD, monthly",
+  "month_days": 30,
+  "items": {
+    "worker_requests": { "label": "Worker requests", "usd_per_million": 0.3, "included": 10000000, "source": "https://developers.cloudflare.com/workers/platform/pricing/", "page_modified": "2026-12-21" },
+    "do_requests": { "label": "DO requests (incl. alarms)", "usd_per_million": 0.15, "included": 1000000, "source": "https://developers.cloudflare.com/durable-objects/platform/pricing/", "page_modified": "2026-12-11" },
+    "do_gb_seconds": { "label": "DO duration (GB-s)", "usd_per_million": 12.5, "included": 400000, "source": "https://developers.cloudflare.com/durable-objects/platform/pricing/", "page_modified": "2026-12-11" },
+    "do_rows_read": { "label": "DO SQLite rows read", "usd_per_million": 0.001, "included": 25000000000, "source": "https://developers.cloudflare.com/durable-objects/platform/pricing/", "page_modified": "2026-12-11" },
+    "do_rows_written": { "label": "DO SQLite rows written", "usd_per_million": 1.0, "included": 50000000, "source": "https://developers.cloudflare.com/durable-objects/platform/pricing/", "page_modified": "2026-12-11" },
+    "queue_ops": { "label": "Queue operations", "usd_per_million": 0.4, "included": 1000000, "source": "https://developers.cloudflare.com/queues/platform/pricing/", "page_modified": "2026-10-30" },
+    "kv_reads": { "label": "KV keys read", "usd_per_million": 0.5, "included": 10000000, "source": "https://developers.cloudflare.com/kv/platform/pricing/", "page_modified": "2026-11-24" },
+    "kv_writes": { "label": "KV keys written", "usd_per_million": 5.0, "included": 1000000, "source": "https://developers.cloudflare.com/kv/platform/pricing/", "page_modified": "2026-11-24" },
+    "kv_deletes": { "label": "KV keys deleted", "usd_per_million": 5.0, "included": 1000000, "source": "https://developers.cloudflare.com/kv/platform/pricing/", "page_modified": "2026-11-24" },
+    "kv_lists": { "label": "KV list requests", "usd_per_million": 5.0, "included": 1000000, "source": "https://developers.cloudflare.com/kv/platform/pricing/", "page_modified": "2026-11-24" },
+    "d1_rows_read": { "label": "D1 rows read", "usd_per_million": 0.001, "included": 25000000000, "source": "https://developers.cloudflare.com/d1/platform/pricing/", "page_modified": "2026-10-30" },
+    "d1_rows_written": { "label": "D1 rows written", "usd_per_million": 1.0, "included": 50000000, "source": "https://developers.cloudflare.com/d1/platform/pricing/", "page_modified": "2026-10-30" }
+  }
+}

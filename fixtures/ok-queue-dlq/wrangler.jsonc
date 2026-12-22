@@ -1,0 +1,21 @@
+{
+  "name": "ok-queue-dlq",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "queues": {
+    "producers": [
+      {
+        "binding": "JOBS",
+        "queue": "jobs"
+      }
+    ],
+    "consumers": [
+      {
+        "queue": "jobs",
+        "max_retries": 3,
+        "dead_letter_queue": "jobs-dead",
+        "retry_delay": 30
+      }
+    ]
+  }
+}

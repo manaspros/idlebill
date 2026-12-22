@@ -1,0 +1,21 @@
+{
+  "name": "ok-hourly-cleanup",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "OBJ",
+        "class_name": "Janitor"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": [
+        "Janitor"
+      ]
+    }
+  ]
+}

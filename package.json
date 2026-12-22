@@ -1,0 +1,17 @@
+{
+  "name": "idlebill",
+  "version": "0.1.0",
+  "description": "Find out before deploy whether a Cloudflare Worker keeps spending after traffic stops.",
+  "type": "module",
+  "license": "MIT",
+  "bin": { "idlebill": "dist/cli.js" },
+  "files": ["dist", "README.md", "LICENSE"],
+  "engines": { "node": ">=22.19.0" },
+  "scripts": {
+    "build": "tsc -p . && node scripts/copy.mjs",
+    "test": "npm run build && node --test test/unit.test.mjs test/fixtures.test.mjs",
+    "experiments": "node scripts/experiments.mjs"
+  },
+  "dependencies": { "miniflare": "5.20261217.1", "wrangler": "4.177.0" },
+  "devDependencies": { "@types/node": "^24.0.0", "typescript": "^5.9.0" }
+}

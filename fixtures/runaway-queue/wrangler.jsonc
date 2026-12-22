@@ -1,0 +1,31 @@
+{
+  "name": "runaway-queue",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "queues": {
+    "producers": [
+      {
+        "binding": "JOBS",
+        "queue": "jobs"
+      }
+    ],
+    "consumers": [
+      {
+        "queue": "jobs",
+        "max_batch_timeout": 1
+      }
+    ]
+  },
+  "kv_namespaces": [
+    {
+      "binding": "MEMORY",
+      "id": "memory"
+    }
+  ],
+  "services": [
+    {
+      "binding": "SELF",
+      "service": "runaway-queue"
+    }
+  ]
+}
