@@ -1,0 +1,208 @@
+{
+  "status": "FAIL",
+  "reason": "projected $1,233.39/month while idle is over the $5.00 budget",
+  "budget": 5,
+  "worker": "cap-worker",
+  "mode": "virtual clock",
+  "traffic": {
+    "sent": 5,
+    "statuses": {
+      "200": 5
+    },
+    "counts": {
+      "worker_requests": 5,
+      "do_requests": 23,
+      "do_ws_messages": 0,
+      "do_active_ms": 10,
+      "do_rows_read": 70,
+      "do_rows_written": 24,
+      "queue_ops": 0,
+      "kv_reads": 0,
+      "kv_writes": 0,
+      "kv_deletes": 0,
+      "kv_lists": 0,
+      "d1_rows_read": 0,
+      "d1_rows_written": 0,
+      "service_calls": 0,
+      "alarms": 18,
+      "alarm_retries": 0,
+      "queue_sends": 0,
+      "queue_deliveries": 0,
+      "queue_dead_lettered": 0,
+      "do_constructions": 1,
+      "timer_ticks": 0,
+      "d1_unmetered_calls": 0
+    }
+  },
+  "analysis": {
+    "trend": "steady",
+    "idleMs": 10035,
+    "growing": false,
+    "idleCounts": {
+      "worker_requests": 0,
+      "do_requests": 3912,
+      "do_ws_messages": 0,
+      "do_active_ms": 1066,
+      "do_rows_read": 23472,
+      "do_rows_written": 3912,
+      "queue_ops": 0,
+      "kv_reads": 0,
+      "kv_writes": 0,
+      "kv_deletes": 0,
+      "kv_lists": 0,
+      "d1_rows_read": 0,
+      "d1_rows_written": 0,
+      "service_calls": 0,
+      "alarms": 3912,
+      "alarm_retries": 0,
+      "queue_sends": 0,
+      "queue_deliveries": 0,
+      "queue_dead_lettered": 0,
+      "do_constructions": 0,
+      "timer_ticks": 0,
+      "d1_unmetered_calls": 0
+    },
+    "tailCounts": {
+      "worker_requests": 0,
+      "do_requests": 1950,
+      "do_ws_messages": 0,
+      "do_active_ms": 513,
+      "do_rows_read": 11700,
+      "do_rows_written": 1950,
+      "queue_ops": 0,
+      "kv_reads": 0,
+      "kv_writes": 0,
+      "kv_deletes": 0,
+      "kv_lists": 0,
+      "d1_rows_read": 0,
+      "d1_rows_written": 0,
+      "service_calls": 0,
+      "alarms": 1950,
+      "alarm_retries": 0,
+      "queue_sends": 0,
+      "queue_deliveries": 0,
+      "queue_dead_lettered": 0,
+      "do_constructions": 0,
+      "timer_ticks": 0,
+      "d1_unmetered_calls": 0
+    },
+    "tailMs": 4739,
+    "rateRatio": 1.1107002664467465,
+    "rowsPerEvent": [
+      6,
+      6
+    ],
+    "lastActivityMs": 10035,
+    "lines": [
+      {
+        "id": "worker_requests",
+        "label": "Worker requests",
+        "perHour": 0,
+        "perMonth": 0,
+        "usd": 0,
+        "usdAfterIncluded": 0
+      },
+      {
+        "id": "do_requests",
+        "label": "DO requests (incl. alarms)",
+        "perHour": 1481325.1740873603,
+        "perMonth": 1066554125.3428993,
+        "usd": 159.9831188014349,
+        "usdAfterIncluded": 159.8331188014349
+      },
+      {
+        "id": "do_gb_seconds",
+        "label": "DO duration (GB-s)",
+        "perHour": 49.88191601603714,
+        "perMonth": 35914.97953154674,
+        "usd": 0.4489372441443343,
+        "usdAfterIncluded": 0
+      },
+      {
+        "id": "do_rows_read",
+        "label": "DO SQLite rows read",
+        "perHour": 8887951.044524161,
+        "perMonth": 6399324752.057396,
+        "usd": 6.399324752057396,
+        "usdAfterIncluded": 0
+      },
+      {
+        "id": "do_rows_written",
+        "label": "DO SQLite rows written",
+        "perHour": 1481325.1740873603,
+        "perMonth": 1066554125.3428993,
+        "usd": 1066.5541253428994,
+        "usdAfterIncluded": 1016.5541253428993
+      },
+      {
+        "id": "queue_ops",
+        "label": "Queue operations",
+        "perHour": 0,
+        "perMonth": 0,
+        "usd": 0,
+        "usdAfterIncluded": 0
+      },
+      {
+        "id": "kv_reads",
+        "label": "KV keys read",
+        "perHour": 0,
+        "perMonth": 0,
+        "usd": 0,
+        "usdAfterIncluded": 0
+      },
+      {
+        "id": "kv_writes",
+        "label": "KV keys written",
+        "perHour": 0,
+        "perMonth": 0,
+        "usd": 0,
+        "usdAfterIncluded": 0
+      },
+      {
+        "id": "kv_deletes",
+        "label": "KV keys deleted",
+        "perHour": 0,
+        "perMonth": 0,
+        "usd": 0,
+        "usdAfterIncluded": 0
+      },
+      {
+        "id": "kv_lists",
+        "label": "KV list requests",
+        "perHour": 0,
+        "perMonth": 0,
+        "usd": 0,
+        "usdAfterIncluded": 0
+      },
+      {
+        "id": "d1_rows_read",
+        "label": "D1 rows read",
+        "perHour": 0,
+        "perMonth": 0,
+        "usd": 0,
+        "usdAfterIncluded": 0
+      },
+      {
+        "id": "d1_rows_written",
+        "label": "D1 rows written",
+        "perHour": 0,
+        "perMonth": 0,
+        "usd": 0,
+        "usdAfterIncluded": 0
+      }
+    ],
+    "usdPerMonth": 1233.385506140536,
+    "usdPerMonthAfterIncluded": 1176.387244144334
+  },
+  "ended": "time limit",
+  "realMs": 10015.9866,
+  "clockJumps": 0,
+  "activeObjects": 1,
+  "objects": 1,
+  "heldTimers": 0,
+  "outboundCalls": 0,
+  "errors": [],
+  "warnings": [],
+  "neverRan": [],
+  "handlers": 1
+}
