@@ -28,6 +28,13 @@ Three runs of the first version, raw output in `experiments/raw/headline/`. Each
 
 The first 22 alarms are the healthy daily ones. The dollar figures are for one object at this machine's speed. The first fixture matrix gave $575 to $850 and the one in section 2 gives $1,977 to $1,983. The recorded run in `demo/headline.txt` is a later one on the current version. The report this is modelled on describes about 600 alarms per second.
 
+The same command also ran in two other places:
+
+- A fresh clone in another folder on Windows, after `npm ci` and a build: exit 1, $2,620.32, and all 25 tests passed.
+- Ubuntu 24.04 (WSL 2) with Node 24.24.0, following the README workflow: exit 1, 733 alarms, **$143.61**, and all 25 tests passed. npm read its packages from a cache, because that system had no network.
+
+So the verdict and the 23 days hold, and the monthly figure moves by a factor of 18 on one computer.
+
 ## 2. Fixtures
 
 ```

@@ -19,28 +19,35 @@ idlebill: runaway-checkpoint
 traffic     5 sent (5x 200), then none
 watched     23.0 days of idle time in 20.0s (virtual clock, 23 jumps), ended by: time limit
 after       still active, speeding up
-idle total  do_requests 8,445, do_rows_read 16,868, do_rows_written 16,868, alarms 8,445, do_constructions 23
+idle total  do_requests 7,904, do_rows_read 15,786, do_rows_written 15,786, alarms 7,904,
+            do_constructions 23
 
                                    per idle hour         per month    list price
-  DO requests (incl. alarms)           1,564,538     1,126,467,452       $168.97
-  DO duration (GB-s)                          47            33,836         $0.42
-  DO SQLite rows read                  3,129,076     2,252,934,904         $2.25
-  DO SQLite rows written               3,129,076     2,252,934,904     $2,252.93
-  total                                                                $2,424.58
-  after included allowances                                            $2,371.76
+  DO requests (incl. alarms)           1,434,403     1,032,770,442       $154.92
+  DO duration (GB-s)                          43            30,813         $0.39
+  DO SQLite rows read                  2,868,807     2,065,540,884         $2.07
+  DO SQLite rows written               2,868,807     2,065,540,884     $2,065.54
+  total                                                                $2,222.91
+  after included allowances                                            $2,170.31
 
-Rates come from the last 9.7s of the watch, 1 object(s) seen, 1 with an alarm pending.
+Rates come from the last 9.9s of the watch, 1 object(s) seen, 1 with an alarm pending.
 This loop runs as fast as the machine allows, so production speed, and cost, will differ.
 
+per request sent (traffic plus the first 10.0min after it; background work is mixed in, as it never
+  stopped)
+  Worker requests 1, DO requests (incl. alarms) 1, DO SQLite rows read 1.2, DO SQLite rows written
+  2.4
+  $2.85 per million requests at list price
+
 Prices: Cloudflare pricing pages read on 2026-12-23. CPU time and stored data are not included.
-FAIL: projected $2,424.58/month while idle is over the $5.00 budget
+FAIL (idle): projected $2,222.91/month while idle is over the $5.00 budget
 ```
 
 It got to day 23 in seconds because the clock skips the time when nothing is happening.
 
 ## Use
 
-Needs Node 22.19 or newer. Not published to npm.
+Needs Node 22.19 or newer, because Miniflare and Wrangler do. On an older version it says so and exits 2. Not published to npm.
 
 ```
 npm install && npm run build
@@ -56,7 +63,8 @@ Send requests that make your Worker do its real work. If every request fails, or
 | `--traffic FILE` | A JS module that gets a fetch function, for WebSockets or login flows |
 | `--budget USD` | Fail above this idle cost per month, default 5. Uses list price, before included allowances |
 | `--must-stop` | Fail if anything is still active, whatever it costs |
-| `--window TIME` | Idle time to cover, default 45d |
+| `--max-per-million USD` | Also fail if a million requests, with all the work they set off, would cost more than this. Off by default |
+| `--window TIME` | Idle time that must be covered. If `--max-real` runs out first, the result is INCONCLUSIVE. Without it, idlebill covers up to 45d, as far as it gets, and a PASS says how far that was |
 | `--max-real TIME` | Real time to spend on it, default 20s |
 | `--real-time` | Do not skip idle time |
 | `--outbound STATUS\|FILE` | How outbound calls are answered, default 503. They never leave the machine |
@@ -64,6 +72,67 @@ Send requests that make your Worker do its real work. If every request fails, or
 | `--env NAME`, `--json` | Wrangler environment, full result as JSON |
 
 Exit codes: 0 within budget, 1 over budget, 2 inconclusive or error.
+
+## Work per request
+
+Some expensive loops do end. In the [reported $36,000 queue bill](https://ppc.land/developer-faces-36-000-cloudflare-bill-after-queue-loop-post-says/), each write went round the queue 5 to 10 times and then stopped. The idle verdict passes that, correctly: nothing is left running.
+
+So idlebill also adds up everything the traffic set off, until it stopped, and divides by the requests sent:
+
+```
+$ node dist/cli.js fixtures/amplify-queue/wrangler.jsonc --request 'POST /v1/memory {"id":"m{i}"}' --max-per-million 40
+idlebill: amplify-queue
+
+traffic     5 sent (5x 202), then none
+watched     9.1s of idle time in 1.4s (virtual clock, 8 jumps), ended by: quiet
+after       stopped by itself, last activity 8.9s after traffic
+idle total  queue_ops 115, kv_writes 70, service_calls 35, queue_sends 35, queue_deliveries 40
+
+per request sent (traffic plus everything after it, until it stopped)
+  Worker requests 1, Queue operations 24, KV keys written 14
+  8 queue deliveries per request
+  $79.90 per million requests at list price
+
+Prices: Cloudflare pricing pages read on 2026-12-23. CPU time and stored data are not included.
+PASS (idle): nothing is scheduled, queued or running any more
+FAIL (per request): $79.90 per million requests is over the $40.00 limit
+```
+
+For comparison, the nine public Workers setups I ran that did real work and then stopped cost $1.20 to $25.11 per million requests. The highest was a chat agent whose first connection creates its tables. `--max-per-million 40` would have passed all of them, but that is a small sample. Run your own Worker first and set the limit above what it does today.
+
+If the Worker never stops, only the first 10 idle minutes are counted, and there is no telling which of that work a request caused. Being over the limit is then INCONCLUSIVE, not a FAIL. First-time setup, such as creating tables, is included, so use a higher `--count` for a fairer average.
+
+## GitHub Actions
+
+idlebill is not on npm, so this checks it out and builds it. Replace `OWNER/idlebill` with wherever the repository lives, and the request with one that matters to your Worker.
+
+```yaml
+name: idle cost
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  idlebill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: OWNER/idlebill
+          path: .idlebill
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm ci && npm run build
+        working-directory: .idlebill
+      - run: node .idlebill/dist/cli.js wrangler.jsonc --request "GET /" --budget 5
+```
+
+It needs no Cloudflare token. I ran the same steps by hand on Ubuntu 24.04 with Node 24: the runaway fixture exits 1 and `ok-alarm-stops` exits 0. I have not run the workflow on GitHub itself.
+
+Add `--window 45d` to insist on the full 45 days. A Worker with an alarm every minute will not get that far in 20 seconds, so raise `--max-real` or ask for a shorter window.
 
 ## How it handles long alarms
 
@@ -75,10 +144,11 @@ I ran five fixtures on both clocks. Alarm, retry and constructor counts matched,
 
 ## Limits
 
-- **Tight loops: trust the verdict, not the dollar figure.** The rate is your machine's. The fixture above gave $575 to $2,442 a month across six runs on one machine. Production will differ again.
+- **Tight loops: trust the verdict, not the dollar figure.** The rate is your machine's. The fixture above gave $575 to $2,620 a month across 13 runs on Windows, and $144 in Ubuntu on the same machine. Production will differ again.
 - **One object in, one object out.** A cheap loop on one object passes. The code posted with a [reported $34,895 bill](https://news.ycombinator.com/item?id=47787042) costs about $1 a month for one object, so it passes the default budget. Use `--must-stop` or `--scale`.
 - **It only sees what your traffic triggers.**
-- **It does not catch amplification that ends.** In `fixtures/amplify-queue` each request causes 8 queue deliveries and then stops. That is a pass.
+- **Amplification that ends is only caught if you set `--max-per-million`.** You have to choose the limit.
+- **A PASS can be partial.** If `--max-real` runs out, later loops were not seen. The verdict says so. Set `--window` to make that INCONCLUSIVE.
 - **Objects held awake by a timer are priced as if held all month.** Cloudflare says one pending timer prevents eviction for at most 15 minutes, so treat that figure as an upper bound.
 - Not measured: CPU time, stored data, R2, Workflows, containers, Durable Object facets, rows removed by `deleteAll()`, D1 calls through `raw()`, `exec()` and `first(column)`.
 - Workers AI, Browser Run, Vectorize, Hyperdrive and other remote bindings are removed. Bindings to other Workers are stubbed. Cron triggers fire only if you ask.
@@ -89,4 +159,4 @@ I ran five fixtures on both clocks. Alarm, retry and constructor counts matched,
 
 ## Tests
 
-`npm test` runs 19 tests, 11 of them against fixtures in workerd. One full run on a busy machine failed two of them, and I could not reproduce it. See EXPERIMENTS.md. Background and prior work are in [RESEARCH.md](RESEARCH.md).
+`npm test` runs 25 tests, 14 of them against fixtures in workerd. It takes about a minute, or two to three on a very busy machine. Background and prior work are in [RESEARCH.md](RESEARCH.md).
