@@ -1,6 +1,11 @@
 {
   "status": "INCONCLUSIVE",
-  "reason": "every request failed (5x 500 (cron)), so the Worker may not have done its real work",
+  "verdicts": {
+    "idle": {
+      "status": "INCONCLUSIVE",
+      "reason": "every request failed (5x 500 (cron)), so the Worker may not have done its real work"
+    }
+  },
   "budget": 5,
   "worker": "soroban-events-queue",
   "mode": "virtual clock",
@@ -13,7 +18,7 @@
       "worker_requests": 5,
       "do_requests": 5,
       "do_ws_messages": 0,
-      "do_active_ms": 200,
+      "do_active_ms": 173,
       "do_rows_read": 1,
       "do_rows_written": 0,
       "queue_ops": 0,
@@ -36,7 +41,7 @@
   },
   "analysis": {
     "trend": "stopped",
-    "idleMs": 236,
+    "idleMs": 245,
     "growing": false,
     "idleCounts": {
       "worker_requests": 0,
@@ -86,7 +91,7 @@
       "timer_ticks": 0,
       "d1_unmetered_calls": 0
     },
-    "tailMs": 236,
+    "tailMs": 245,
     "rateRatio": null,
     "rowsPerEvent": [
       0,
@@ -194,8 +199,53 @@
     "usdPerMonth": 0,
     "usdPerMonthAfterIncluded": 0
   },
+  "perRequest": {
+    "ended": true,
+    "drainMs": 245,
+    "counts": {
+      "worker_requests": 1,
+      "do_requests": 1,
+      "do_ws_messages": 0,
+      "do_active_ms": 34.6,
+      "do_rows_read": 0.2,
+      "do_rows_written": 0,
+      "queue_ops": 0,
+      "kv_reads": 0,
+      "kv_writes": 0,
+      "kv_deletes": 0,
+      "kv_lists": 0,
+      "d1_rows_read": 0,
+      "d1_rows_written": 0,
+      "service_calls": 0,
+      "alarms": 0,
+      "alarm_retries": 0,
+      "queue_sends": 0,
+      "queue_deliveries": 0,
+      "queue_dead_lettered": 0,
+      "do_constructions": 0.2,
+      "timer_ticks": 0,
+      "d1_unmetered_calls": 0
+    },
+    "units": {
+      "worker_requests": 1,
+      "do_requests": 1,
+      "do_gb_seconds": 0.0044288,
+      "do_rows_read": 0.2,
+      "do_rows_written": 0,
+      "queue_ops": 0,
+      "kv_reads": 0,
+      "kv_writes": 0,
+      "kv_deletes": 0,
+      "kv_lists": 0,
+      "d1_rows_read": 0,
+      "d1_rows_written": 0
+    },
+    "usdPerMillion": 0.50556
+  },
   "ended": "quiet",
-  "realMs": 224.97850000000017,
+  "windowMs": 3888000000,
+  "windowRequired": false,
+  "realMs": 236.32420000000002,
   "clockJumps": 0,
   "activeObjects": 0,
   "objects": 1,

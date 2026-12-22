@@ -27,14 +27,14 @@ const one = ([f, i]) =>
       const a = r.analysis, c = a.idleCounts;
       rows.push({
         f, i, exit: code, status: r.status, trend: a.trend, ended: r.ended, idleHours: +(a.idleMs / 3.6e6).toFixed(4), realSec: +(r.realMs / 1000).toFixed(1),
-        alarms: c.alarms, deliveries: c.queue_deliveries, rowsRead: c.do_rows_read, rowsWritten: c.do_rows_written, usdMonth: +a.usdPerMonth.toFixed(4),
+        alarms: c.alarms, deliveries: c.queue_deliveries, rowsRead: c.do_rows_read, rowsWritten: c.do_rows_written, usdMonth: +a.usdPerMonth.toFixed(4), usdPerMillionReq: +r.perRequest.usdPerMillion.toFixed(2),
       });
       done();
     });
   });
 await Promise.all(Array.from({ length: parallel }, async () => { while (jobs.length) await one(jobs.shift()); }));
 rows.sort((a, b) => a.f.localeCompare(b.f) || a.i - b.i);
-const cols = ["f", "i", "exit", "status", "trend", "ended", "idleHours", "realSec", "alarms", "deliveries", "rowsRead", "rowsWritten", "usdMonth"];
+const cols = ["f", "i", "exit", "status", "trend", "ended", "idleHours", "realSec", "alarms", "deliveries", "rowsRead", "rowsWritten", "usdMonth", "usdPerMillionReq"];
 const table = [cols.join(" | "), cols.map(() => "---").join(" | "), ...rows.map((r) => (r.error ? `${r.f} | ${r.i} | ${r.code} | ${r.error}` : cols.map((c) => r[c]).join(" | ")))].map((l) => `| ${l} |`).join("\n");
 writeFileSync("experiments/fixtures.md", table + "\n");
 console.log(table);

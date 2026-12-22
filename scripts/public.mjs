@@ -1,5 +1,6 @@
 // Runs idlebill on public Workers projects cloned into ../runaway-ext.
 // usage: node scripts/public.mjs [name-filter] [runs]
+// COUNT=50 sends that many rounds and writes to experiments/raw/public-50 instead.
 import { spawn } from "node:child_process";
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 const X = "../runaway-ext/";
@@ -25,7 +26,8 @@ const cases = {
   "agents-starter": ["agents-starter/wrangler.jsonc", "--traffic", P + "ws.mjs"],
 };
 const env = { "durable-chat-template": { IDLEBILL_WS: "/parties/chat/room1", IDLEBILL_MSG: '{"type":"add","id":"1","content":"hi","user":"a","role":"user"}' }, "agents-starter": { IDLEBILL_WS: "/agents/chat-agent/room1", IDLEBILL_MSG: '{"type":"cf_agent_chat_get_messages"}' } };
-const dir = "experiments/raw/public";
+const count = process.env.COUNT;
+const dir = `experiments/raw/public${count ? `-${count}` : ""}`;
 mkdirSync(dir, { recursive: true });
 const runs = Number(process.argv[3] ?? 1);
 const jobs = Object.keys(cases).filter((n) => n.includes(process.argv[2] ?? "")).flatMap((n) => Array.from({ length: runs }, (_, i) => [n, i + 1]));
@@ -33,7 +35,7 @@ await Promise.all([0, 1, 2].map(async () => {
   for (let j; (j = jobs.shift()); ) {
     const [n, i] = j, [config, ...rest] = cases[n];
     await new Promise((done) => {
-      const p = spawn(process.execPath, ["dist/cli.js", X + config, "--max-real", "10s", "--json", ...rest], { stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, ...env[n] } });
+      const p = spawn(process.execPath, ["dist/cli.js", X + config, "--max-real", "10s", "--json", ...rest, ...(count ? ["--count", count] : [])], { stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, ...env[n] } });
       let out = "", err = "";
       p.stdout.on("data", (d) => (out += d)); p.stderr.on("data", (d) => (err += d));
       const t = setTimeout(() => p.kill(), 70000);
@@ -41,14 +43,14 @@ await Promise.all([0, 1, 2].map(async () => {
     });
   }
 }));
-const rows = [["project", "run", "status", "traffic", "trend", "ended", "idle days", "alarms", "deliveries", "rows read", "rows written", "usd/month", "stubbed calls"]];
+const rows = [["project", "run", "status", "traffic", "trend", "ended", "idle days", "alarms", "deliveries", "rows read", "rows written", "usd/month", "stubbed calls", "deliveries/request", "usd/million requests"]];
 for (const f of readdirSync(dir)) {
   const [, n, i] = /^(.*)\.(\d+)\.json$/.exec(f), text = readFileSync(`${dir}/${f}`, "utf8");
   try {
     const r = JSON.parse(text), a = r.analysis, c = a.idleCounts;
-    rows.push([n, i, r.status, `${r.traffic.sent} (${Object.entries(r.traffic.statuses).map(([s, k]) => `${k}x${s}`).join(" ")})`, a.trend, r.ended, (a.idleMs / 864e5).toFixed(3), c.alarms, c.queue_deliveries, c.do_rows_read, c.do_rows_written, a.usdPerMonth.toFixed(4), r.outboundCalls]);
-  } catch { rows.push([n, i, "ERROR", text.replace(/\s+/g, " ").slice(0, 160).replaceAll("|", "/"), "", "", "", "", "", "", "", "", ""]); }
+    rows.push([n, i, r.status, `${r.traffic.sent} (${Object.entries(r.traffic.statuses).map(([s, k]) => `${k}x${s}`).join(" ")})`, a.trend, r.ended, (a.idleMs / 864e5).toFixed(3), c.alarms, c.queue_deliveries, c.do_rows_read, c.do_rows_written, a.usdPerMonth.toFixed(4), r.outboundCalls, r.perRequest.counts.queue_deliveries, r.perRequest.usdPerMillion.toFixed(2) + (r.perRequest.ended ? "" : " (mixed)")]);
+  } catch { rows.push([n, i, "ERROR", text.replace(/\s+/g, " ").slice(0, 160).replaceAll("|", "/"), "", "", "", "", "", "", "", "", "", "", ""]); }
 }
 rows.splice(1, 0, rows[0].map(() => "---"));
 const t = rows.map((r) => `| ${r.join(" | ")} |`).join("\n");
-writeFileSync("experiments/public.md", t + "\n"); console.log(t);
+writeFileSync(`experiments/public${count ? `-${count}` : ""}.md`, t + "\n"); console.log(t);

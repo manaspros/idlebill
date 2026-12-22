@@ -1,6 +1,11 @@
 {
   "status": "PASS",
-  "reason": "nothing is scheduled, queued or running any more",
+  "verdicts": {
+    "idle": {
+      "status": "PASS",
+      "reason": "nothing is scheduled, queued or running any more"
+    }
+  },
   "budget": 5,
   "worker": "chat-state-cloudflare-do-example",
   "mode": "virtual clock",
@@ -13,7 +18,7 @@
       "worker_requests": 10,
       "do_requests": 10,
       "do_ws_messages": 0,
-      "do_active_ms": 12,
+      "do_active_ms": 17,
       "do_rows_read": 85,
       "do_rows_written": 44,
       "queue_ops": 0,
@@ -86,13 +91,13 @@
       "timer_ticks": 0,
       "d1_unmetered_calls": 0
     },
-    "tailMs": 294,
-    "rateRatio": 135.85034013605443,
+    "tailMs": 317,
+    "rateRatio": 125.9453207150368,
     "rowsPerEvent": [
       13.833333333333334,
       9.5
     ],
-    "lastActivityMs": 60042,
+    "lastActivityMs": 60040,
     "lines": [
       {
         "id": "worker_requests",
@@ -194,9 +199,54 @@
     "usdPerMonth": 0,
     "usdPerMonthAfterIncluded": 0
   },
+  "perRequest": {
+    "ended": true,
+    "drainMs": 60204,
+    "counts": {
+      "worker_requests": 1,
+      "do_requests": 2,
+      "do_ws_messages": 0,
+      "do_active_ms": 1.8,
+      "do_rows_read": 20.6,
+      "do_rows_written": 6.3,
+      "queue_ops": 0,
+      "kv_reads": 0,
+      "kv_writes": 0,
+      "kv_deletes": 0,
+      "kv_lists": 0,
+      "d1_rows_read": 0,
+      "d1_rows_written": 0,
+      "service_calls": 0,
+      "alarms": 1,
+      "alarm_retries": 0,
+      "queue_sends": 0,
+      "queue_deliveries": 0,
+      "queue_dead_lettered": 0,
+      "do_constructions": 0.2,
+      "timer_ticks": 0,
+      "d1_unmetered_calls": 0
+    },
+    "units": {
+      "worker_requests": 1,
+      "do_requests": 2,
+      "do_gb_seconds": 0.0002304,
+      "do_rows_read": 20.6,
+      "do_rows_written": 6.3,
+      "queue_ops": 0,
+      "kv_reads": 0,
+      "kv_writes": 0,
+      "kv_deletes": 0,
+      "kv_lists": 0,
+      "d1_rows_read": 0,
+      "d1_rows_written": 0
+    },
+    "usdPerMillion": 6.92348
+  },
   "ended": "quiet",
-  "realMs": 258.3832999999995,
-  "clockJumps": 10,
+  "windowMs": 3888000000,
+  "windowRequired": false,
+  "realMs": 336.40270000000055,
+  "clockJumps": 9,
   "activeObjects": 0,
   "objects": 1,
   "heldTimers": 0,

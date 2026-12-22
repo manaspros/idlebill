@@ -1,6 +1,11 @@
 {
   "status": "PASS",
-  "reason": "still active, but $1.12/month is within the $5.00 budget",
+  "verdicts": {
+    "idle": {
+      "status": "PASS",
+      "reason": "still active, but $1.12/month is within the $5.00 budget; only 65.7min of the 45.0 days window was watched before --max-real ran out"
+    }
+  },
   "budget": 5,
   "worker": "soroban-events-queue",
   "mode": "virtual clock",
@@ -13,7 +18,7 @@
       "worker_requests": 5,
       "do_requests": 5,
       "do_ws_messages": 0,
-      "do_active_ms": 38,
+      "do_active_ms": 52,
       "do_rows_read": 1,
       "do_rows_written": 3,
       "queue_ops": 0,
@@ -36,15 +41,15 @@
   },
   "analysis": {
     "trend": "steady",
-    "idleMs": 5441572,
+    "idleMs": 3944919,
     "growing": false,
     "idleCounts": {
       "worker_requests": 0,
-      "do_requests": 1089,
+      "do_requests": 789,
       "do_ws_messages": 0,
-      "do_active_ms": 3469,
+      "do_active_ms": 3448,
       "do_rows_read": 0,
-      "do_rows_written": 2178,
+      "do_rows_written": 1578,
       "queue_ops": 0,
       "kv_reads": 0,
       "kv_writes": 0,
@@ -53,7 +58,7 @@
       "d1_rows_read": 0,
       "d1_rows_written": 0,
       "service_calls": 0,
-      "alarms": 1089,
+      "alarms": 789,
       "alarm_retries": 0,
       "queue_sends": 0,
       "queue_deliveries": 0,
@@ -64,11 +69,11 @@
     },
     "tailCounts": {
       "worker_requests": 0,
-      "do_requests": 544,
+      "do_requests": 394,
       "do_ws_messages": 0,
-      "do_active_ms": 1823,
+      "do_active_ms": 1663,
       "do_rows_read": 0,
-      "do_rows_written": 1090,
+      "do_rows_written": 790,
       "queue_ops": 0,
       "kv_reads": 0,
       "kv_writes": 0,
@@ -77,7 +82,7 @@
       "d1_rows_read": 0,
       "d1_rows_written": 0,
       "service_calls": 0,
-      "alarms": 544,
+      "alarms": 394,
       "alarm_retries": 0,
       "queue_sends": 0,
       "queue_deliveries": 0,
@@ -86,13 +91,13 @@
       "timer_ticks": 0,
       "d1_unmetered_calls": 0
     },
-    "tailMs": 2720088,
-    "rateRatio": 0.9986774146189927,
+    "tailMs": 1970080,
+    "rateRatio": 0.9998778768349188,
     "rowsPerEvent": [
       0,
       0
     ],
-    "lastActivityMs": 5441494,
+    "lastActivityMs": 3944839,
     "lines": [
       {
         "id": "worker_requests",
@@ -105,17 +110,17 @@
       {
         "id": "do_requests",
         "label": "DO requests (incl. alarms)",
-        "perHour": 719.9767066359617,
-        "perMonth": 518383.2287778924,
-        "usd": 0.07775748431668386,
+        "perHour": 719.970762608625,
+        "perMonth": 518378.94907821,
+        "usd": 0.0777568423617315,
         "usdAfterIncluded": 0
       },
       {
         "id": "do_gb_seconds",
         "label": "DO duration (GB-s)",
-        "perHour": 0.308827655575849,
-        "perMonth": 222.35591201461128,
-        "usd": 0.002779448900182641,
+        "perHour": 0.38897425485259485,
+        "perMonth": 280.0614634938683,
+        "usd": 0.0035007682936733535,
         "usdAfterIncluded": 0
       },
       {
@@ -129,9 +134,9 @@
       {
         "id": "do_rows_written",
         "label": "DO SQLite rows written",
-        "perHour": 1442.600386458085,
-        "perMonth": 1038672.2782498212,
-        "usd": 1.0386722782498212,
+        "perHour": 1443.5961991391212,
+        "perMonth": 1039389.2633801672,
+        "usd": 1.0393892633801671,
         "usdAfterIncluded": 0
       },
       {
@@ -191,16 +196,61 @@
         "usdAfterIncluded": 0
       }
     ],
-    "usdPerMonth": 1.1192092114666878,
+    "usdPerMonth": 1.120646874035572,
     "usdPerMonthAfterIncluded": 0
   },
+  "perRequest": {
+    "ended": false,
+    "drainMs": 600000,
+    "counts": {
+      "worker_requests": 1,
+      "do_requests": 25,
+      "do_ws_messages": 0,
+      "do_active_ms": 126.6,
+      "do_rows_read": 0.2,
+      "do_rows_written": 48.6,
+      "queue_ops": 0,
+      "kv_reads": 0,
+      "kv_writes": 0,
+      "kv_deletes": 0,
+      "kv_lists": 0,
+      "d1_rows_read": 0,
+      "d1_rows_written": 0,
+      "service_calls": 0,
+      "alarms": 24,
+      "alarm_retries": 0,
+      "queue_sends": 0,
+      "queue_deliveries": 0,
+      "queue_dead_lettered": 0,
+      "do_constructions": 0.2,
+      "timer_ticks": 0,
+      "d1_unmetered_calls": 0
+    },
+    "units": {
+      "worker_requests": 1,
+      "do_requests": 25,
+      "do_gb_seconds": 0.0162048,
+      "do_rows_read": 0.2,
+      "do_rows_written": 48.6,
+      "queue_ops": 0,
+      "kv_reads": 0,
+      "kv_writes": 0,
+      "kv_deletes": 0,
+      "kv_lists": 0,
+      "d1_rows_read": 0,
+      "d1_rows_written": 0
+    },
+    "usdPerMillion": 52.85276
+  },
   "ended": "time limit",
-  "realMs": 10087.1055,
-  "clockJumps": 1089,
+  "windowMs": 3888000000,
+  "windowRequired": false,
+  "realMs": 10078.411800000002,
+  "clockJumps": 789,
   "activeObjects": 1,
   "objects": 1,
   "heldTimers": 0,
-  "outboundCalls": 1092,
+  "outboundCalls": 792,
   "errors": [],
   "warnings": [
     "EventPoll uses key-value storage; its operations are priced here as SQLite rows",

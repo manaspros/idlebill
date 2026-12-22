@@ -1,0 +1,16 @@
+idlebill: amplify-queue
+
+traffic     5 sent (5x 202), then none
+watched     9.1s of idle time in 1.4s (virtual clock, 8 jumps), ended by: quiet
+after       stopped by itself, last activity 8.9s after traffic
+idle total  queue_ops 115, kv_writes 70, service_calls 35, queue_sends 35, queue_deliveries 40
+
+per request sent (traffic plus everything after it, until it stopped)
+  Worker requests 1, Queue operations 24, KV keys written 14
+  8 queue deliveries per request
+  $79.90 per million requests at list price
+
+Prices: Cloudflare pricing pages read on 2026-12-23. CPU time and stored data are not included.
+PASS (idle): nothing is scheduled, queued or running any more
+FAIL (per request): $79.90 per million requests is over the $40.00 limit
+exit 1

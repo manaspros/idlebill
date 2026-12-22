@@ -1,6 +1,11 @@
 {
   "status": "PASS",
-  "reason": "nothing is scheduled, queued or running any more",
+  "verdicts": {
+    "idle": {
+      "status": "PASS",
+      "reason": "nothing is scheduled, queued or running any more"
+    }
+  },
   "budget": 5,
   "worker": "queues-web-crawler-consumer",
   "mode": "virtual clock",
@@ -36,7 +41,7 @@
   },
   "analysis": {
     "trend": "stopped",
-    "idleMs": 240377,
+    "idleMs": 240896,
     "growing": false,
     "idleCounts": {
       "worker_requests": 0,
@@ -69,7 +74,7 @@
       "do_active_ms": 0,
       "do_rows_read": 0,
       "do_rows_written": 0,
-      "queue_ops": 10,
+      "queue_ops": 15,
       "kv_reads": 0,
       "kv_writes": 0,
       "kv_deletes": 0,
@@ -80,19 +85,19 @@
       "alarms": 0,
       "alarm_retries": 0,
       "queue_sends": 0,
-      "queue_deliveries": 5,
+      "queue_deliveries": 10,
       "queue_dead_lettered": 0,
       "do_constructions": 0,
       "timer_ticks": 0,
       "d1_unmetered_calls": 0
     },
-    "tailMs": 60251,
-    "rateRatio": 0.9965311779057608,
+    "tailMs": 120278,
+    "rateRatio": 1.0028267846156405,
     "rowsPerEvent": [
       0,
       0
     ],
-    "lastActivityMs": 240159,
+    "lastActivityMs": 240634,
     "lines": [
       {
         "id": "worker_requests",
@@ -194,8 +199,53 @@
     "usdPerMonth": 0,
     "usdPerMonthAfterIncluded": 0
   },
+  "perRequest": {
+    "ended": true,
+    "drainMs": 240896,
+    "counts": {
+      "worker_requests": 1,
+      "do_requests": 0,
+      "do_ws_messages": 0,
+      "do_active_ms": 0,
+      "do_rows_read": 0,
+      "do_rows_written": 0,
+      "queue_ops": 6,
+      "kv_reads": 0,
+      "kv_writes": 0,
+      "kv_deletes": 0,
+      "kv_lists": 0,
+      "d1_rows_read": 0,
+      "d1_rows_written": 0,
+      "service_calls": 0,
+      "alarms": 0,
+      "alarm_retries": 0,
+      "queue_sends": 1,
+      "queue_deliveries": 4,
+      "queue_dead_lettered": 0,
+      "do_constructions": 0,
+      "timer_ticks": 0,
+      "d1_unmetered_calls": 0
+    },
+    "units": {
+      "worker_requests": 1,
+      "do_requests": 0,
+      "do_gb_seconds": 0,
+      "do_rows_read": 0,
+      "do_rows_written": 0,
+      "queue_ops": 6,
+      "kv_reads": 0,
+      "kv_writes": 0,
+      "kv_deletes": 0,
+      "kv_lists": 0,
+      "d1_rows_read": 0,
+      "d1_rows_written": 0
+    },
+    "usdPerMillion": 2.7000000000000006
+  },
   "ended": "quiet",
-  "realMs": 553.2276000000002,
+  "windowMs": 3888000000,
+  "windowRequired": false,
+  "realMs": 1399.0413999999982,
   "clockJumps": 4,
   "activeObjects": 0,
   "objects": 0,

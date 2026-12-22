@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" role="img" aria-label="Terminal output of idlebill on the runaway-checkpoint fixture">
+<rect width="1200" height="675" fill="#0d1117"/>
+<rect width="1200" height="32" fill="#161b22"/>
+<circle cx="22" cy="16" r="6" fill="#ff5f57"/><circle cx="42" cy="16" r="6" fill="#febc2e"/><circle cx="62" cy="16" r="6" fill="#28c840"/>
+<g font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-size="17.33">
+<text x="28.0" y="68.0" fill="#ffffff" font-weight="700" textLength="634.2" lengthAdjust="spacingAndGlyphs">$ node dist/cli.js fixtures/runaway-checkpoint/wrangler.jsonc</text>
+<text x="28.0" y="109.6" fill="#e6edf3" textLength="291.1" lengthAdjust="spacingAndGlyphs">idlebill: runaway-checkpoint</text>
+<text x="28.0" y="151.2" fill="#e6edf3" textLength="72.8" lengthAdjust="spacingAndGlyphs">traffic</text>
+<text x="152.8" y="151.2" fill="#e6edf3" textLength="270.3" lengthAdjust="spacingAndGlyphs">5 sent (5x 200), then none</text>
+<text x="28.0" y="172.0" fill="#e6edf3" textLength="72.8" lengthAdjust="spacingAndGlyphs">watched</text>
+<text x="152.8" y="172.0" fill="#e6edf3" textLength="821.3" lengthAdjust="spacingAndGlyphs">23.0 days of idle time in 20.0s (virtual clock, 23 jumps), ended by: time limit</text>
+<text x="28.0" y="192.8" fill="#e6edf3" textLength="52.0" lengthAdjust="spacingAndGlyphs">after</text>
+<text x="152.8" y="192.8" fill="#e6edf3" textLength="259.9" lengthAdjust="spacingAndGlyphs">still active, speeding up</text>
+<text x="28.0" y="213.6" fill="#e6edf3" textLength="104.0" lengthAdjust="spacingAndGlyphs">idle total</text>
+<text x="152.8" y="213.6" fill="#e6edf3" textLength="800.5" lengthAdjust="spacingAndGlyphs">do_requests 7,904, do_rows_read 15,786, do_rows_written 15,786, alarms 7,904,</text>
+<text x="152.8" y="234.3" fill="#e6edf3" textLength="197.5" lengthAdjust="spacingAndGlyphs">do_constructions 23</text>
+<text x="391.9" y="275.9" fill="#e6edf3" textLength="135.2" lengthAdjust="spacingAndGlyphs">per idle hour</text>
+<text x="620.6" y="275.9" fill="#e6edf3" textLength="93.6" lengthAdjust="spacingAndGlyphs">per month</text>
+<text x="755.8" y="275.9" fill="#e6edf3" textLength="104.0" lengthAdjust="spacingAndGlyphs">list price</text>
+<text x="48.8" y="296.7" fill="#e6edf3" textLength="270.3" lengthAdjust="spacingAndGlyphs">DO requests (incl. alarms)</text>
+<text x="433.5" y="296.7" fill="#e6edf3" textLength="93.6" lengthAdjust="spacingAndGlyphs">1,434,403</text>
+<text x="579.0" y="296.7" fill="#e6edf3" textLength="135.2" lengthAdjust="spacingAndGlyphs">1,032,770,442</text>
+<text x="786.9" y="296.7" fill="#e6edf3" textLength="72.8" lengthAdjust="spacingAndGlyphs">$154.92</text>
+<text x="48.8" y="317.5" fill="#e6edf3" textLength="187.1" lengthAdjust="spacingAndGlyphs">DO duration (GB-s)</text>
+<text x="506.2" y="317.5" fill="#e6edf3" textLength="20.8" lengthAdjust="spacingAndGlyphs">43</text>
+<text x="651.8" y="317.5" fill="#e6edf3" textLength="62.4" lengthAdjust="spacingAndGlyphs">30,813</text>
+<text x="807.7" y="317.5" fill="#e6edf3" textLength="52.0" lengthAdjust="spacingAndGlyphs">$0.39</text>
+<text x="48.8" y="338.3" fill="#e6edf3" textLength="197.5" lengthAdjust="spacingAndGlyphs">DO SQLite rows read</text>
+<text x="433.5" y="338.3" fill="#e6edf3" textLength="93.6" lengthAdjust="spacingAndGlyphs">2,868,807</text>
+<text x="579.0" y="338.3" fill="#e6edf3" textLength="135.2" lengthAdjust="spacingAndGlyphs">2,065,540,884</text>
+<text x="807.7" y="338.3" fill="#e6edf3" textLength="52.0" lengthAdjust="spacingAndGlyphs">$2.07</text>
+<text x="48.8" y="359.1" fill="#e6edf3" textLength="228.7" lengthAdjust="spacingAndGlyphs">DO SQLite rows written</text>
+<text x="433.5" y="359.1" fill="#e6edf3" textLength="93.6" lengthAdjust="spacingAndGlyphs">2,868,807</text>
+<text x="579.0" y="359.1" fill="#e6edf3" textLength="135.2" lengthAdjust="spacingAndGlyphs">2,065,540,884</text>
+<text x="766.2" y="359.1" fill="#e6edf3" textLength="93.6" lengthAdjust="spacingAndGlyphs">$2,065.54</text>
+<text x="48.8" y="379.9" fill="#e6edf3" textLength="52.0" lengthAdjust="spacingAndGlyphs">total</text>
+<text x="766.2" y="379.9" fill="#e6edf3" textLength="93.6" lengthAdjust="spacingAndGlyphs">$2,222.91</text>
+<text x="48.8" y="400.7" fill="#e6edf3" textLength="259.9" lengthAdjust="spacingAndGlyphs">after included allowances</text>
+<text x="766.2" y="400.7" fill="#e6edf3" textLength="93.6" lengthAdjust="spacingAndGlyphs">$2,170.31</text>
+<text x="28.0" y="442.3" fill="#9aa4b2" textLength="894.1" lengthAdjust="spacingAndGlyphs">Rates come from the last 9.9s of the watch, 1 object(s) seen, 1 with an alarm pending.</text>
+<text x="28.0" y="463.1" fill="#9aa4b2" textLength="925.3" lengthAdjust="spacingAndGlyphs">This loop runs as fast as the machine allows, so production speed, and cost, will differ.</text>
+<text x="28.0" y="504.7" fill="#e6edf3" textLength="1029.3" lengthAdjust="spacingAndGlyphs">per request sent (traffic plus the first 10.0min after it; background work is mixed in, as it never</text>
+<text x="48.8" y="525.4" fill="#e6edf3" textLength="83.2" lengthAdjust="spacingAndGlyphs">stopped)</text>
+<text x="48.8" y="546.2" fill="#e6edf3" textLength="998.1" lengthAdjust="spacingAndGlyphs">Worker requests 1, DO requests (incl. alarms) 1, DO SQLite rows read 1.2, DO SQLite rows written</text>
+<text x="48.8" y="567.0" fill="#e6edf3" textLength="31.2" lengthAdjust="spacingAndGlyphs">2.4</text>
+<text x="48.8" y="587.8" fill="#e6edf3" textLength="415.9" lengthAdjust="spacingAndGlyphs">$2.85 per million requests at list price</text>
+<text x="28.0" y="629.4" fill="#9aa4b2" textLength="987.7" lengthAdjust="spacingAndGlyphs">Prices: Cloudflare pricing pages read on 2026-12-23. CPU time and stored data are not included.</text>
+<text x="28.0" y="650.2" fill="#ff7b72" font-weight="700" textLength="769.3" lengthAdjust="spacingAndGlyphs">FAIL (idle): projected $2,222.91/month while idle is over the $5.00 budget</text>
+</g>
+</svg>

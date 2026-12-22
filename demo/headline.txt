@@ -1,0 +1,27 @@
+idlebill: runaway-checkpoint
+
+traffic     5 sent (5x 200), then none
+watched     23.0 days of idle time in 20.0s (virtual clock, 23 jumps), ended by: time limit
+after       still active, speeding up
+idle total  do_requests 7,904, do_rows_read 15,786, do_rows_written 15,786, alarms 7,904,
+            do_constructions 23
+
+                                   per idle hour         per month    list price
+  DO requests (incl. alarms)           1,434,403     1,032,770,442       $154.92
+  DO duration (GB-s)                          43            30,813         $0.39
+  DO SQLite rows read                  2,868,807     2,065,540,884         $2.07
+  DO SQLite rows written               2,868,807     2,065,540,884     $2,065.54
+  total                                                                $2,222.91
+  after included allowances                                            $2,170.31
+
+Rates come from the last 9.9s of the watch, 1 object(s) seen, 1 with an alarm pending.
+This loop runs as fast as the machine allows, so production speed, and cost, will differ.
+
+per request sent (traffic plus the first 10.0min after it; background work is mixed in, as it never
+  stopped)
+  Worker requests 1, DO requests (incl. alarms) 1, DO SQLite rows read 1.2, DO SQLite rows written
+  2.4
+  $2.85 per million requests at list price
+
+Prices: Cloudflare pricing pages read on 2026-12-23. CPU time and stored data are not included.
+FAIL (idle): projected $2,222.91/month while idle is over the $5.00 budget

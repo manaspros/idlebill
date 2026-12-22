@@ -6,9 +6,11 @@ Run on 2026-12-23. Windows 11, Node 24.24.0, Miniflare 5.20261217.1, workerd 1.2
 
 - Four runaway fixtures. Three failed the default $5 budget in 3 of 3 runs. The fourth, `runaway-onstart`, passed in 3 of 3 because it costs about $1 a month. It is reported as "still active", and `--must-stop` fails it.
 - Seven other fixtures, 21 runs, no false FAIL.
-- 16 setups over 13 public projects and docs examples, 3 runs each. None went over budget. 14 setups passed and 2 were INCONCLUSIVE. Five of the 14 never stop by design, and were reported as still active.
+- 16 setups over 13 public projects and docs examples, 3 runs each with 1 to 10 requests. None went over budget. 14 setups passed and 2 were INCONCLUSIVE. Five of the 14 never stop by design, and were reported as still active.
+- With 50 rounds of requests instead, one of the 16 failed: `do-taskmanager`, correctly. See section 5.
+- Work per request: `amplify-queue` costs $79.90 per million requests. The nine public setups that did work and stopped cost $1.20 to $25.11.
 - One public project with a loop added by changing one constant: caught in 3 of 3 runs.
-- I found no runaway loop in the public projects. That says nothing about parts my traffic did not reach.
+- Apart from that demo route, I found no runaway in the public projects. That says nothing about parts my traffic did not reach.
 
 ## 1. Headline: a loop that starts 23 days later
 
@@ -16,7 +18,7 @@ Run on 2026-12-23. Windows 11, Node 24.24.0, Miniflare 5.20261217.1, workerd 1.2
 node dist/cli.js fixtures/runaway-checkpoint/wrangler.jsonc
 ```
 
-Three runs with nothing else of mine running, raw output in `experiments/raw/headline/`. Each covered 23.0 idle days in 20.0 s and exited 1.
+Three runs of the first version, raw output in `experiments/raw/headline/`. Each covered 23.0 idle days in 20.0 s and exited 1.
 
 | run | alarms | rows written | projected per month |
 | --- | --- | --- | --- |
@@ -24,7 +26,7 @@ Three runs with nothing else of mine running, raw output in `experiments/raw/hea
 | 2 | 8,148 | 16,274 | $2,147.66 |
 | 3 | 9,395 | 18,768 | $2,442.19 |
 
-The first 22 alarms are the healthy daily ones. The dollar figures are for one object at this machine's speed. In section 2 the same fixture, run beside two others, gave $575 to $850. The report this is modelled on describes about 600 alarms per second.
+The first 22 alarms are the healthy daily ones. The dollar figures are for one object at this machine's speed. The first fixture matrix gave $575 to $850 and the one in section 2 gives $1,977 to $1,983. The recorded run in `demo/headline.txt` is a later one on the current version. The report this is modelled on describes about 600 alarms per second.
 
 ## 2. Fixtures
 
@@ -34,47 +36,47 @@ node scripts/experiments.mjs 3 3
 
 3 runs each, 3 at a time, 10 s of real time each. `idleHours` is virtual.
 
-| f | i | exit | status | trend | ended | idleHours | realSec | alarms | deliveries | rowsRead | rowsWritten | usdMonth |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| amplify-queue | 1 | 0 | PASS | stopped | quiet | 0.0026 | 1.9 | 0 | 40 | 0 | 0 | 0 |
-| amplify-queue | 2 | 0 | PASS | stopped | quiet | 0.0026 | 2 | 0 | 40 | 0 | 0 | 0 |
-| amplify-queue | 3 | 0 | PASS | stopped | quiet | 0.0026 | 2 | 0 | 40 | 0 | 0 | 0 |
-| held-awake | 1 | 0 | PASS | steady | time limit | 0.0028 | 10 | 0 | 0 | 0 | 0 | 4.1472 |
-| held-awake | 2 | 0 | PASS | steady | time limit | 0.0028 | 10.1 | 0 | 0 | 0 | 0 | 4.1472 |
-| held-awake | 3 | 0 | PASS | steady | time limit | 0.0028 | 10.1 | 0 | 0 | 0 | 0 | 4.1472 |
-| ok-alarm-backoff | 1 | 0 | PASS | stopped | quiet | 0.0709 | 0.5 | 8 | 0 | 8 | 14 | 0 |
-| ok-alarm-backoff | 2 | 0 | PASS | stopped | quiet | 0.071 | 0.8 | 8 | 0 | 8 | 14 | 0 |
-| ok-alarm-backoff | 3 | 0 | PASS | stopped | quiet | 0.0709 | 0.4 | 8 | 0 | 8 | 14 | 0 |
-| ok-alarm-stops | 1 | 0 | PASS | stopped | quiet | 0.0084 | 0.3 | 3 | 0 | 5 | 7 | 0 |
-| ok-alarm-stops | 2 | 0 | PASS | stopped | quiet | 0.0084 | 0.3 | 3 | 0 | 5 | 7 | 0 |
-| ok-alarm-stops | 3 | 0 | PASS | stopped | quiet | 0.0084 | 0.2 | 3 | 0 | 5 | 7 | 0 |
-| ok-alarm-throws | 1 | 0 | PASS | stopped | quiet | 0.0353 | 0.3 | 7 | 0 | 0 | 0 | 0 |
-| ok-alarm-throws | 2 | 0 | PASS | stopped | quiet | 0.0353 | 0.3 | 7 | 0 | 0 | 0 | 0 |
-| ok-alarm-throws | 3 | 0 | PASS | stopped | quiet | 0.0353 | 0.3 | 7 | 0 | 0 | 0 | 0 |
-| ok-hourly-cleanup | 1 | 0 | PASS | steady | window | 1080 | 7.6 | 1079 | 0 | 0 | 2158 | 0.0015 |
-| ok-hourly-cleanup | 2 | 0 | PASS | steady | window | 1080 | 7.6 | 1079 | 0 | 0 | 2158 | 0.0015 |
-| ok-hourly-cleanup | 3 | 0 | PASS | steady | window | 1080 | 7.3 | 1079 | 0 | 0 | 2158 | 0.0015 |
-| ok-queue-dlq | 1 | 0 | PASS | stopped | quiet | 0.0307 | 0.7 | 0 | 20 | 0 | 0 | 0 |
-| ok-queue-dlq | 2 | 0 | PASS | stopped | quiet | 0.0307 | 0.8 | 0 | 20 | 0 | 0 | 0 |
-| ok-queue-dlq | 3 | 0 | PASS | stopped | quiet | 0.0307 | 0.7 | 0 | 20 | 0 | 0 | 0 |
-| runaway-alarm-now | 1 | 1 | FAIL | steady | time limit | 0.0028 | 10 | 4001 | 0 | 4001 | 8002 | 2206.6042 |
-| runaway-alarm-now | 2 | 1 | FAIL | steady | time limit | 0.0028 | 10 | 4078 | 0 | 4078 | 8156 | 2213.1232 |
-| runaway-alarm-now | 3 | 1 | FAIL | steady | time limit | 0.0028 | 10 | 4107 | 0 | 4107 | 8214 | 2246.3711 |
-| runaway-checkpoint | 1 | 1 | FAIL | growing | time limit | 552.0028 | 10 | 1821 | 0 | 3620 | 3620 | 625.1276 |
-| runaway-checkpoint | 2 | 1 | FAIL | growing | time limit | 552.0028 | 10 | 1729 | 0 | 3436 | 3436 | 575.0975 |
-| runaway-checkpoint | 3 | 1 | FAIL | growing | time limit | 552.0028 | 10 | 2352 | 0 | 4682 | 4682 | 849.5064 |
-| runaway-onstart | 1 | 0 | PASS | steady | time limit | 28.2013 | 10 | 1692 | 0 | 1432278 | 3384 | 1.024 |
-| runaway-onstart | 2 | 0 | PASS | steady | time limit | 27.7346 | 10 | 1664 | 0 | 1385280 | 3328 | 1.0239 |
-| runaway-onstart | 3 | 0 | PASS | steady | time limit | 27.5846 | 10 | 1655 | 0 | 1370340 | 3310 | 1.0239 |
-| runaway-queue | 1 | 1 | FAIL | steady | time limit | 0.0204 | 10 | 0 | 330 | 0 | 0 | 130.6107 |
-| runaway-queue | 2 | 1 | FAIL | steady | time limit | 0.0204 | 10 | 0 | 330 | 0 | 0 | 131.6222 |
-| runaway-queue | 3 | 1 | FAIL | steady | time limit | 0.021 | 10.1 | 0 | 340 | 0 | 0 | 131.738 |
+| f | i | exit | status | trend | ended | idleHours | realSec | alarms | deliveries | rowsRead | rowsWritten | usdMonth | usdPerMillionReq |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| amplify-queue | 1 | 0 | PASS | stopped | quiet | 0.0027 | 2.3 | 0 | 40 | 0 | 0 | 0 | 79.9 |
+| amplify-queue | 2 | 0 | PASS | stopped | quiet | 0.0027 | 2.2 | 0 | 40 | 0 | 0 | 0 | 79.9 |
+| amplify-queue | 3 | 0 | PASS | stopped | quiet | 0.0026 | 2.2 | 0 | 40 | 0 | 0 | 0 | 79.9 |
+| held-awake | 1 | 0 | PASS | steady | time limit | 0.0028 | 10 | 0 | 0 | 0 | 0 | 4.1472 | 3.68 |
+| held-awake | 2 | 0 | PASS | steady | time limit | 0.0028 | 10 | 0 | 0 | 0 | 0 | 4.1472 | 3.68 |
+| held-awake | 3 | 0 | PASS | steady | time limit | 0.0028 | 10 | 0 | 0 | 0 | 0 | 4.1472 | 3.68 |
+| ok-alarm-backoff | 1 | 0 | PASS | stopped | quiet | 0.0709 | 0.3 | 8 | 0 | 8 | 14 | 0 | 5.51 |
+| ok-alarm-backoff | 2 | 0 | PASS | stopped | quiet | 0.0709 | 0.3 | 8 | 0 | 8 | 14 | 0 | 5.51 |
+| ok-alarm-backoff | 3 | 0 | PASS | stopped | quiet | 0.0709 | 0.3 | 8 | 0 | 8 | 14 | 0 | 5.51 |
+| ok-alarm-stops | 1 | 0 | PASS | stopped | quiet | 0.0084 | 0.2 | 3 | 0 | 5 | 7 | 0 | 3.14 |
+| ok-alarm-stops | 2 | 0 | PASS | stopped | quiet | 0.0084 | 0.3 | 3 | 0 | 5 | 7 | 0 | 3.14 |
+| ok-alarm-stops | 3 | 0 | PASS | stopped | quiet | 0.0084 | 0.3 | 3 | 0 | 5 | 7 | 0 | 3.14 |
+| ok-alarm-throws | 1 | 0 | PASS | stopped | quiet | 0.0353 | 0.3 | 7 | 0 | 0 | 0 | 0 | 1.66 |
+| ok-alarm-throws | 2 | 0 | PASS | stopped | quiet | 0.0353 | 0.3 | 7 | 0 | 0 | 0 | 0 | 1.66 |
+| ok-alarm-throws | 3 | 0 | PASS | stopped | quiet | 0.0353 | 0.3 | 7 | 0 | 0 | 0 | 0 | 1.66 |
+| ok-hourly-cleanup | 1 | 0 | PASS | steady | window | 1080 | 6.8 | 1079 | 0 | 0 | 2158 | 0.0015 | 0.65 |
+| ok-hourly-cleanup | 2 | 0 | PASS | steady | window | 1080 | 6.9 | 1079 | 0 | 0 | 2158 | 0.0015 | 0.65 |
+| ok-hourly-cleanup | 3 | 0 | PASS | steady | window | 1080 | 6.8 | 1079 | 0 | 0 | 2158 | 0.0015 | 0.65 |
+| ok-queue-dlq | 1 | 0 | PASS | stopped | quiet | 0.0307 | 0.7 | 0 | 20 | 0 | 0 | 0 | 3.1 |
+| ok-queue-dlq | 2 | 0 | PASS | stopped | quiet | 0.0307 | 0.8 | 0 | 20 | 0 | 0 | 0 | 3.1 |
+| ok-queue-dlq | 3 | 0 | PASS | stopped | quiet | 0.0307 | 0.8 | 0 | 20 | 0 | 0 | 0 | 3.1 |
+| runaway-alarm-now | 1 | 1 | FAIL | steady | time limit | 0.0028 | 10 | 3341 | 0 | 3341 | 6682 | 2122.2209 | 1447.21 |
+| runaway-alarm-now | 2 | 1 | FAIL | steady | time limit | 0.0028 | 10 | 3370 | 0 | 3370 | 6740 | 2109.8378 | 1460.53 |
+| runaway-alarm-now | 3 | 1 | FAIL | steady | time limit | 0.0028 | 10 | 3354 | 0 | 3354 | 6708 | 2098.3032 | 1452.81 |
+| runaway-checkpoint | 1 | 1 | FAIL | growing | time limit | 552.0028 | 10 | 3199 | 0 | 6376 | 6376 | 1983.1571 | 2.85 |
+| runaway-checkpoint | 2 | 1 | FAIL | growing | time limit | 552.0028 | 10 | 3203 | 0 | 6384 | 6384 | 1977.4757 | 2.85 |
+| runaway-checkpoint | 3 | 1 | FAIL | growing | time limit | 552.0028 | 10 | 3206 | 0 | 6390 | 6390 | 1979.9127 | 2.85 |
+| runaway-onstart | 1 | 0 | PASS | steady | time limit | 19.4013 | 10 | 1164 | 0 | 678030 | 2328 | 1.0226 | 5.37 |
+| runaway-onstart | 2 | 0 | PASS | steady | time limit | 19.7846 | 10 | 1187 | 0 | 705078 | 2374 | 1.0227 | 5.38 |
+| runaway-onstart | 3 | 0 | PASS | steady | time limit | 20.2179 | 10 | 1213 | 0 | 736291 | 2426 | 1.0228 | 5.37 |
+| runaway-queue | 1 | 1 | FAIL | steady | time limit | 0.0091 | 10.1 | 0 | 135 | 0 | 0 | 114.6316 | 298.54 |
+| runaway-queue | 2 | 1 | FAIL | steady | time limit | 0.0088 | 10 | 0 | 130 | 0 | 0 | 115.1782 | 287.34 |
+| runaway-queue | 3 | 1 | FAIL | steady | time limit | 0.0079 | 10 | 0 | 115 | 0 | 0 | 121.2817 | 258.3 |
 
 What each one is:
 
 - `runaway-checkpoint`, `runaway-onstart`, `runaway-queue`: the shapes of the three reports. `runaway-queue` leaves out the deduplication that ended the real loop.
 - `runaway-alarm-now`: the smallest loop.
-- `amplify-queue`: the queue report as written, with the loop ending after 7 trips. **A miss, if you expected the tool to catch that incident.** Five requests caused 40 deliveries and 70 KV writes, then it stopped, and the verdict is PASS.
+- `amplify-queue`: the queue report as written, with the loop ending after 7 trips. Five requests caused 40 deliveries and 70 KV writes, then it stopped. The idle verdict is PASS. `--max-per-million 40` fails it, in 3 of 3 runs (`experiments/raw/amplify/`).
 - `ok-alarm-stops`, `ok-alarm-backoff`, `ok-alarm-throws`, `ok-queue-dlq`: look like loops, but end.
 - `ok-hourly-cleanup`: never ends, costs under a cent. PASS, reported as still active.
 - `held-awake`: a `setInterval` that keeps an object in memory. $4.15 a month of duration, just under the default budget. Cloudflare's docs say a pending operation prevents eviction for up to 15 minutes, so a real object with one interval may be billed for less.
@@ -107,6 +109,8 @@ The same fixtures with `--real-time`, where workerd schedules, retries and evict
 - `ok-alarm-throws` took 139 s for real and 127 s on the virtual clock. The count is the same. The virtual schedule uses the documented delays exactly. I think workerd adds jitter, but did not confirm it.
 - `runaway-queue` made 135 deliveries for real and 130 on the virtual clock, 4% fewer.
 
+These runs were made before `--max-per-million` was added. The clock has not changed since.
+
 This compares against local workerd, not against Cloudflare's production network. I had no account to compare a real bill with.
 
 ## 4. Public projects
@@ -117,59 +121,59 @@ node scripts/public.mjs "" 3
 
 Outbound calls were stubbed, so these ran against fake upstreams. Installed with `npm install --ignore-scripts`.
 
-| project | run | status | traffic | trend | ended | idle days | alarms | deliveries | rows read | rows written | usd/month | stubbed calls |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| actors-durable-objects | 1 | PASS | 5 (5x200) | stopped | quiet | 0.000 | 1 | 0 | 12 | 5 | 0.0000 | 0 |
-| actors-durable-objects | 2 | PASS | 5 (5x200) | stopped | quiet | 0.000 | 1 | 0 | 12 | 5 | 0.0000 | 0 |
-| actors-durable-objects | 3 | PASS | 5 (5x200) | stopped | quiet | 0.000 | 1 | 0 | 12 | 5 | 0.0000 | 0 |
-| agents-starter | 1 | PASS | 3 (3x101) | stopped | quiet | 0.000 | 0 | 0 | 0 | 0 | 0.0000 | 0 |
-| agents-starter | 2 | PASS | 3 (3x101) | stopped | quiet | 0.000 | 0 | 0 | 0 | 0 | 0.0000 | 0 |
-| agents-starter | 3 | PASS | 3 (3x101) | stopped | quiet | 0.000 | 0 | 0 | 0 | 0 | 0.0000 | 0 |
-| builds-notifications-queued | 1 | PASS | 5 (5x200 (queue)) | stopped | quiet | 0.000 | 0 | 5 | 0 | 0 | 0.0000 | 0 |
-| builds-notifications-queued | 2 | PASS | 5 (5x200 (queue)) | stopped | quiet | 0.000 | 0 | 5 | 0 | 0 | 0.0000 | 0 |
-| builds-notifications-queued | 3 | PASS | 5 (5x200 (queue)) | stopped | quiet | 0.000 | 0 | 5 | 0 | 0 | 0.0000 | 0 |
-| builds-notifications-template | 1 | INCONCLUSIVE | 5 (5x200) | stopped | quiet | 0.000 | 0 | 0 | 0 | 0 | 0.0000 | 0 |
-| builds-notifications-template | 2 | INCONCLUSIVE | 5 (5x200) | stopped | quiet | 0.000 | 0 | 0 | 0 | 0 | 0.0000 | 0 |
-| builds-notifications-template | 3 | INCONCLUSIVE | 5 (5x200) | stopped | quiet | 0.000 | 0 | 0 | 0 | 0 | 0.0000 | 0 |
-| cap-worker | 1 | PASS | 5 (5x200) | steady | time limit | 1.820 | 2621 | 0 | 5285 | 5247 | 0.0930 | 0 |
-| cap-worker | 2 | PASS | 5 (5x200) | steady | time limit | 1.804 | 2598 | 0 | 5239 | 5201 | 0.0930 | 0 |
-| cap-worker | 3 | PASS | 5 (5x200) | steady | time limit | 1.814 | 2612 | 0 | 5267 | 5229 | 0.0930 | 0 |
-| chat-state-example | 1 | PASS | 10 (10x200) | stopped | quiet | 0.001 | 10 | 0 | 121 | 19 | 0.0000 | 0 |
-| chat-state-example | 2 | PASS | 10 (10x200) | stopped | quiet | 0.001 | 10 | 0 | 121 | 19 | 0.0000 | 0 |
-| chat-state-example | 3 | PASS | 10 (10x200) | stopped | quiet | 0.001 | 10 | 0 | 121 | 19 | 0.0000 | 0 |
-| do-taskmanager | 1 | PASS | 1 (1x200) | steady | time limit | 0.107 | 1543 | 0 | 3087 | 6171 | 1.7932 | 0 |
-| do-taskmanager | 2 | PASS | 1 (1x200) | steady | time limit | 0.109 | 1562 | 0 | 3125 | 6247 | 1.7932 | 0 |
-| do-taskmanager | 3 | PASS | 1 (1x200) | steady | time limit | 0.107 | 1532 | 0 | 3065 | 6127 | 1.7932 | 0 |
-| docs-alarms-api-upstream-down | 1 | PASS | 5 (5x200) | stopped | quiet | 0.000 | 1 | 0 | 5 | 0 | 0.0000 | 1 |
-| docs-alarms-api-upstream-down | 2 | PASS | 5 (5x200) | stopped | quiet | 0.000 | 1 | 0 | 5 | 0 | 0.0000 | 1 |
-| docs-alarms-api-upstream-down | 3 | PASS | 5 (5x200) | stopped | quiet | 0.000 | 1 | 0 | 5 | 0 | 0.0000 | 1 |
-| docs-alarms-api | 1 | PASS | 5 (5x200) | stopped | quiet | 0.000 | 1 | 0 | 5 | 0 | 0.0000 | 1 |
-| docs-alarms-api | 2 | PASS | 5 (5x200) | stopped | quiet | 0.000 | 1 | 0 | 5 | 0 | 0.0000 | 1 |
-| docs-alarms-api | 3 | PASS | 5 (5x200) | stopped | quiet | 0.000 | 1 | 0 | 5 | 0 | 0.0000 | 1 |
-| docs-scheduler | 1 | PASS | 5 (5x200) | steady | time limit | 15.368 | 2215 | 0 | 2217 | 4429 | 0.0093 | 0 |
-| docs-scheduler | 2 | PASS | 5 (5x200) | steady | time limit | 15.320 | 2208 | 0 | 2210 | 4415 | 0.0093 | 0 |
-| docs-scheduler | 3 | PASS | 5 (5x200) | steady | time limit | 15.257 | 2199 | 0 | 2201 | 4397 | 0.0093 | 0 |
-| docs-ttl | 1 | PASS | 5 (5x200) | stopped | quiet | 0.000 | 1 | 0 | 0 | 0 | 0.0000 | 0 |
-| docs-ttl | 2 | PASS | 5 (5x200) | stopped | quiet | 0.000 | 1 | 0 | 0 | 0 | 0.0000 | 0 |
-| docs-ttl | 3 | PASS | 5 (5x200) | stopped | quiet | 0.000 | 1 | 0 | 0 | 0 | 0.0000 | 0 |
-| durable-chat-template | 1 | PASS | 3 (3x101) | stopped | quiet | 0.000 | 0 | 0 | 0 | 0 | 0.0000 | 0 |
-| durable-chat-template | 2 | PASS | 3 (3x101) | stopped | quiet | 0.000 | 0 | 0 | 0 | 0 | 0.0000 | 0 |
-| durable-chat-template | 3 | PASS | 3 (3x101) | stopped | quiet | 0.000 | 0 | 0 | 0 | 0 | 0.0000 | 0 |
-| mutated-cap-worker | 1 | FAIL | 5 (5x200) | steady | time limit | 0.000 | 3884 | 0 | 23304 | 3884 | 1228.2390 | 0 |
-| mutated-cap-worker | 2 | FAIL | 5 (5x200) | steady | time limit | 0.000 | 3912 | 0 | 23472 | 3912 | 1233.3855 | 0 |
-| mutated-cap-worker | 3 | FAIL | 5 (5x200) | steady | time limit | 0.000 | 3879 | 0 | 23274 | 3879 | 1225.3560 | 0 |
-| pagedb-hn-tail | 1 | PASS | 1 (1x200 (cron)) | steady | time limit | 0.051 | 439 | 0 | 1321 | 1327 | 0.8621 | 0 |
-| pagedb-hn-tail | 2 | PASS | 1 (1x200 (cron)) | steady | time limit | 0.051 | 438 | 0 | 1318 | 1324 | 0.8621 | 0 |
-| pagedb-hn-tail | 3 | PASS | 1 (1x200 (cron)) | steady | time limit | 0.051 | 444 | 0 | 1336 | 1342 | 0.8620 | 0 |
-| queues-web-crawler | 1 | PASS | 5 (5x200) | stopped | quiet | 0.003 | 0 | 20 | 0 | 0 | 0.0000 | 0 |
-| queues-web-crawler | 2 | PASS | 5 (5x200) | stopped | quiet | 0.003 | 0 | 20 | 0 | 0 | 0.0000 | 0 |
-| queues-web-crawler | 3 | PASS | 5 (5x200) | stopped | quiet | 0.003 | 0 | 20 | 0 | 0 | 0.0000 | 0 |
-| soroban-rpc-down | 1 | INCONCLUSIVE | 5 (5x500 (cron)) | stopped | quiet | 0.000 | 0 | 0 | 0 | 0 | 0.0000 | 5 |
-| soroban-rpc-down | 2 | INCONCLUSIVE | 5 (5x500 (cron)) | stopped | quiet | 0.000 | 0 | 0 | 0 | 0 | 0.0000 | 5 |
-| soroban-rpc-down | 3 | INCONCLUSIVE | 5 (5x500 (cron)) | stopped | quiet | 0.000 | 0 | 0 | 0 | 0 | 0.0000 | 5 |
-| soroban-rpc-stubbed | 1 | PASS | 5 (5x200 (cron)) | steady | time limit | 0.062 | 1074 | 0 | 0 | 2148 | 1.1193 | 1077 |
-| soroban-rpc-stubbed | 2 | PASS | 5 (5x200 (cron)) | steady | time limit | 0.063 | 1089 | 0 | 0 | 2178 | 1.1192 | 1092 |
-| soroban-rpc-stubbed | 3 | PASS | 5 (5x200 (cron)) | steady | time limit | 0.062 | 1073 | 0 | 0 | 2146 | 1.1193 | 1076 |
+| project | run | status | traffic | trend | ended | idle days | alarms | deliveries | rows read | rows written | usd/month | stubbed calls | deliveries/request | usd/million requests |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| actors-durable-objects | 1 | PASS | 5 (5x200) | stopped | quiet | 0.000 | 1 | 0 | 12 | 5 | 0.0000 | 0 | 0 | 5.34 |
+| actors-durable-objects | 2 | PASS | 5 (5x200) | stopped | quiet | 0.000 | 1 | 0 | 12 | 5 | 0.0000 | 0 | 0 | 5.34 |
+| actors-durable-objects | 3 | PASS | 5 (5x200) | stopped | quiet | 0.000 | 2 | 0 | 21 | 6 | 0.0000 | 0 | 0 | 5.59 |
+| agents-starter | 1 | PASS | 3 (3x101) | stopped | quiet | 0.000 | 0 | 0 | 0 | 0 | 0.0000 | 0 | 0 | 25.08 |
+| agents-starter | 2 | PASS | 3 (3x101) | stopped | quiet | 0.000 | 0 | 0 | 0 | 0 | 0.0000 | 0 | 0 | 25.10 |
+| agents-starter | 3 | PASS | 3 (3x101) | stopped | quiet | 0.000 | 0 | 0 | 0 | 0 | 0.0000 | 0 | 0 | 25.11 |
+| builds-notifications-queued | 1 | PASS | 5 (5x200 (queue)) | stopped | quiet | 0.000 | 0 | 5 | 0 | 0 | 0.0000 | 0 | 1 | 1.20 |
+| builds-notifications-queued | 2 | PASS | 5 (5x200 (queue)) | stopped | quiet | 0.000 | 0 | 5 | 0 | 0 | 0.0000 | 0 | 1 | 1.20 |
+| builds-notifications-queued | 3 | PASS | 5 (5x200 (queue)) | stopped | quiet | 0.000 | 0 | 5 | 0 | 0 | 0.0000 | 0 | 1 | 1.20 |
+| builds-notifications-template | 1 | INCONCLUSIVE | 5 (5x200) | stopped | quiet | 0.000 | 0 | 0 | 0 | 0 | 0.0000 | 0 | 0 | 0.00 |
+| builds-notifications-template | 2 | INCONCLUSIVE | 5 (5x200) | stopped | quiet | 0.000 | 0 | 0 | 0 | 0 | 0.0000 | 0 | 0 | 0.00 |
+| builds-notifications-template | 3 | INCONCLUSIVE | 5 (5x200) | stopped | quiet | 0.000 | 0 | 0 | 0 | 0 | 0.0000 | 0 | 0 | 0.00 |
+| cap-worker | 1 | PASS | 5 (5x200) | steady | time limit | 1.129 | 1626 | 0 | 3295 | 3257 | 0.0930 | 0 | 0 | 6.17 (mixed) |
+| cap-worker | 2 | PASS | 5 (5x200) | steady | time limit | 1.140 | 1642 | 0 | 3327 | 3289 | 0.0930 | 0 | 0 | 6.17 (mixed) |
+| cap-worker | 3 | PASS | 5 (5x200) | steady | time limit | 1.144 | 1647 | 0 | 3337 | 3299 | 0.0930 | 0 | 0 | 6.17 (mixed) |
+| chat-state-example | 1 | PASS | 10 (10x200) | stopped | quiet | 0.001 | 8 | 0 | 102 | 17 | 0.0000 | 0 | 0 | 6.69 |
+| chat-state-example | 2 | PASS | 10 (10x200) | stopped | quiet | 0.001 | 10 | 0 | 121 | 19 | 0.0000 | 0 | 0 | 6.92 |
+| chat-state-example | 3 | PASS | 10 (10x200) | stopped | quiet | 0.001 | 10 | 0 | 121 | 19 | 0.0000 | 0 | 0 | 6.92 |
+| do-taskmanager | 1 | PASS | 1 (1x200) | steady | time limit | 0.090 | 1295 | 0 | 2591 | 5179 | 1.7929 | 0 | 0 | 417.53 (mixed) |
+| do-taskmanager | 2 | PASS | 1 (1x200) | steady | time limit | 0.092 | 1325 | 0 | 2651 | 5299 | 1.7929 | 0 | 0 | 417.51 (mixed) |
+| do-taskmanager | 3 | PASS | 1 (1x200) | steady | time limit | 0.092 | 1320 | 0 | 2641 | 5279 | 1.7929 | 0 | 0 | 417.52 (mixed) |
+| docs-alarms-api-upstream-down | 1 | PASS | 5 (5x200) | stopped | quiet | 0.000 | 1 | 0 | 5 | 0 | 0.0000 | 1 | 0 | 1.70 |
+| docs-alarms-api-upstream-down | 2 | PASS | 5 (5x200) | stopped | quiet | 0.000 | 1 | 0 | 5 | 0 | 0.0000 | 1 | 0 | 1.70 |
+| docs-alarms-api-upstream-down | 3 | PASS | 5 (5x200) | stopped | quiet | 0.000 | 1 | 0 | 5 | 0 | 0.0000 | 1 | 0 | 1.69 |
+| docs-alarms-api | 1 | PASS | 5 (5x200) | stopped | quiet | 0.000 | 1 | 0 | 5 | 0 | 0.0000 | 1 | 0 | 1.71 |
+| docs-alarms-api | 2 | PASS | 5 (5x200) | stopped | quiet | 0.000 | 1 | 0 | 5 | 0 | 0.0000 | 1 | 0 | 1.70 |
+| docs-alarms-api | 3 | PASS | 5 (5x200) | stopped | quiet | 0.000 | 1 | 0 | 5 | 0 | 0.0000 | 1 | 0 | 1.70 |
+| docs-scheduler | 1 | PASS | 5 (5x200) | steady | time limit | 9.382 | 1353 | 0 | 1355 | 2705 | 0.0093 | 0 | 0 | 3.89 (mixed) |
+| docs-scheduler | 2 | PASS | 5 (5x200) | steady | time limit | 9.570 | 1380 | 0 | 1382 | 2759 | 0.0093 | 0 | 0 | 3.89 (mixed) |
+| docs-scheduler | 3 | PASS | 5 (5x200) | steady | time limit | 9.549 | 1377 | 0 | 1379 | 2753 | 0.0093 | 0 | 0 | 3.89 (mixed) |
+| docs-ttl | 1 | PASS | 5 (5x200) | stopped | quiet | 0.000 | 1 | 0 | 0 | 0 | 0.0000 | 0 | 0 | 1.49 |
+| docs-ttl | 2 | PASS | 5 (5x200) | stopped | quiet | 0.000 | 1 | 0 | 0 | 0 | 0.0000 | 0 | 0 | 1.49 |
+| docs-ttl | 3 | PASS | 5 (5x200) | stopped | quiet | 0.000 | 1 | 0 | 0 | 0 | 0.0000 | 0 | 0 | 1.49 |
+| durable-chat-template | 1 | PASS | 3 (3x101) | stopped | quiet | 0.000 | 0 | 0 | 0 | 0 | 0.0000 | 0 | 0 | 3.14 |
+| durable-chat-template | 2 | PASS | 3 (3x101) | stopped | quiet | 0.000 | 0 | 0 | 0 | 0 | 0.0000 | 0 | 0 | 3.13 |
+| durable-chat-template | 3 | PASS | 3 (3x101) | stopped | quiet | 0.000 | 0 | 0 | 0 | 0 | 0.0000 | 0 | 0 | 3.14 |
+| mutated-cap-worker | 1 | FAIL | 5 (5x200) | steady | time limit | 0.000 | 3362 | 0 | 20172 | 3362 | 1069.4535 | 0 | 0 | 783.48 (mixed) |
+| mutated-cap-worker | 2 | FAIL | 5 (5x200) | steady | time limit | 0.000 | 3410 | 0 | 20460 | 3410 | 1074.0707 | 0 | 0 | 794.33 (mixed) |
+| mutated-cap-worker | 3 | FAIL | 5 (5x200) | steady | time limit | 0.000 | 3385 | 0 | 20310 | 3385 | 1073.3372 | 0 | 0 | 788.78 (mixed) |
+| pagedb-hn-tail | 1 | PASS | 1 (1x200 (cron)) | steady | time limit | 0.042 | 365 | 0 | 1099 | 1105 | 0.8626 | 0 | 0 | 212.05 (mixed) |
+| pagedb-hn-tail | 2 | PASS | 1 (1x200 (cron)) | steady | time limit | 0.042 | 365 | 0 | 1099 | 1105 | 0.8627 | 0 | 0 | 212.16 (mixed) |
+| pagedb-hn-tail | 3 | PASS | 1 (1x200 (cron)) | steady | time limit | 0.042 | 366 | 0 | 1102 | 1108 | 0.8626 | 0 | 0 | 212.05 (mixed) |
+| queues-web-crawler | 1 | PASS | 5 (5x200) | stopped | quiet | 0.003 | 0 | 20 | 0 | 0 | 0.0000 | 0 | 4 | 2.70 |
+| queues-web-crawler | 2 | PASS | 5 (5x200) | stopped | quiet | 0.003 | 0 | 20 | 0 | 0 | 0.0000 | 0 | 4 | 2.70 |
+| queues-web-crawler | 3 | PASS | 5 (5x200) | stopped | quiet | 0.003 | 0 | 20 | 0 | 0 | 0.0000 | 0 | 4 | 2.70 |
+| soroban-rpc-down | 1 | INCONCLUSIVE | 5 (5x500 (cron)) | stopped | quiet | 0.000 | 0 | 0 | 0 | 0 | 0.0000 | 5 | 0 | 0.50 |
+| soroban-rpc-down | 2 | INCONCLUSIVE | 5 (5x500 (cron)) | stopped | quiet | 0.000 | 0 | 0 | 0 | 0 | 0.0000 | 5 | 0 | 0.50 |
+| soroban-rpc-down | 3 | INCONCLUSIVE | 5 (5x500 (cron)) | stopped | quiet | 0.000 | 0 | 0 | 0 | 0 | 0.0000 | 5 | 0 | 0.51 |
+| soroban-rpc-stubbed | 1 | PASS | 5 (5x200 (cron)) | steady | time limit | 0.045 | 778 | 0 | 0 | 1556 | 1.1209 | 781 | 0 | 52.86 (mixed) |
+| soroban-rpc-stubbed | 2 | PASS | 5 (5x200 (cron)) | steady | time limit | 0.046 | 789 | 0 | 0 | 1578 | 1.1206 | 792 | 0 | 52.85 (mixed) |
+| soroban-rpc-stubbed | 3 | PASS | 5 (5x200 (cron)) | steady | time limit | 0.044 | 762 | 0 | 0 | 1524 | 1.1208 | 765 | 0 | 52.86 (mixed) |
 
 | directory | source | commit |
 | --- | --- | --- |
@@ -200,7 +204,42 @@ How far to trust each result:
 - `agents-starter` had no AI binding. A chat was opened and closed, no model call was made, and no schedule was created. A weak test.
 - `durable-chat-template` has no alarm or queue. It is a control.
 
-## 5. Not run
+## 5. Work per request
+
+`usd/million requests` is the traffic plus everything it set off, divided by requests sent. "mixed" means the Worker never stopped, so 10 minutes of background work is included.
+
+The same projects with 50 rounds of requests, one run each:
+
+```
+COUNT=50 node scripts/public.mjs "" 1
+```
+
+| project | run | status | traffic | trend | ended | idle days | alarms | deliveries | rows read | rows written | usd/month | stubbed calls | deliveries/request | usd/million requests |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| actors-durable-objects | 1 | PASS | 50 (50x200) | stopped | quiet | 0.000 | 2 | 0 | 153 | 51 | 0.0000 | 0 | 0 | 4.62 |
+| agents-starter | 1 | PASS | 3 (3x101) | stopped | quiet | 0.000 | 0 | 0 | 0 | 0 | 0.0000 | 0 | 0 | 25.05 |
+| builds-notifications-queued | 1 | PASS | 50 (50x200 (queue)) | stopped | quiet | 0.000 | 0 | 0 | 0 | 0 | 0.0000 | 0 | 1 | 1.20 |
+| builds-notifications-template | 1 | INCONCLUSIVE | 50 (50x200) | stopped | quiet | 0.000 | 0 | 0 | 0 | 0 | 0.0000 | 0 | 0 | 0.00 |
+| cap-worker | 1 | PASS | 50 (50x200) | steady | time limit | 1.164 | 1676 | 0 | 3890 | 3402 | 0.0930 | 0 | 0 | 1.93 (mixed) |
+| chat-state-example | 1 | PASS | 100 (100x200) | stopped | quiet | 0.001 | 100 | 0 | 5701 | 199 | 0.0000 | 0 | 0 | 6.74 |
+| do-taskmanager | 1 | FAIL | 50 (50x200) | steady | time limit | 0.005 | 789 | 0 | 4103 | 10522 | 70.7798 | 0 | 0 | 224.38 (mixed) |
+| docs-alarms-api-upstream-down | 1 | PASS | 50 (50x200) | stopped | quiet | 0.000 | 1 | 0 | 50 | 0 | 0.0000 | 1 | 0 | 1.48 |
+| docs-alarms-api | 1 | PASS | 50 (50x200) | stopped | quiet | 0.000 | 1 | 0 | 50 | 0 | 0.0000 | 1 | 0 | 1.48 |
+| docs-scheduler | 1 | PASS | 50 (50x200) | steady | time limit | 11.271 | 1625 | 0 | 1627 | 3249 | 0.0093 | 0 | 0 | 2.73 (mixed) |
+| docs-ttl | 1 | PASS | 50 (50x200) | stopped | quiet | 0.000 | 1 | 0 | 0 | 0 | 0.0000 | 0 | 0 | 1.45 |
+| durable-chat-template | 1 | PASS | 3 (3x101) | stopped | quiet | 0.000 | 0 | 0 | 0 | 0 | 0.0000 | 0 | 0 | 3.14 |
+| mutated-cap-worker | 1 | FAIL | 50 (50x200) | steady | time limit | 0.000 | 3404 | 0 | 173604 | 3404 | 1053.2293 | 0 | 0 | 87.16 (mixed) |
+| pagedb-hn-tail | 1 | PASS | 50 (50x200 (cron)) | steady | time limit | 0.044 | 381 | 0 | 1143 | 1143 | 0.8632 | 0 | 0 | 4.71 (mixed) |
+| queues-web-crawler | 1 | PASS | 50 (50x200) | stopped | quiet | 0.000 | 0 | 120 | 0 | 0 | 0.0000 | 0 | 4 | 2.70 |
+| soroban-rpc-down | 1 | INCONCLUSIVE | 50 (50x500 (cron)) | stopped | quiet | 0.000 | 0 | 0 | 0 | 0 | 0.0000 | 50 | 0 | 0.46 |
+| soroban-rpc-stubbed | 1 | PASS | 50 (50x200 (cron)) | steady | time limit | 0.049 | 845 | 0 | 0 | 1690 | 1.1205 | 848 | 0 | 5.69 (mixed) |
+
+- **The gap.** Setups that did work and stopped: $1.20 to $25.11 with the default traffic, $1.20 to $25.05 with 50 rounds. `amplify-queue`: $79.90. A KV write costs $5 per million, so 14 writes make up most of that.
+- `agents-starter` is the highest because opening a chat creates tables: 73 rows written over 3 connections. It uses a traffic file, so `COUNT` does not change it.
+- **Why "mixed" figures cannot fail the gate.** `pagedb-hn-tail` is a 10 second poller. One cron request gives $212 per million, 50 give $4.71. The difference is the poller, not the requests.
+- **`do-taskmanager` is a real finding.** Its demo `/schedule` route adds a new 6 second recurring task on every call, and nothing removes them. One request costs $1.79 a month, 50 cost $70.78, all on one object. My first pass sent only one request and called it a deliberate poller. More traffic shows more.
+
+## 6. Not run
 
 - `cloudflare/containers-demos`: uses alarms, needs Docker, which was off.
 - Many objects at once. Every project ran with a handful of objects at most.
@@ -210,13 +249,27 @@ How far to trust each result:
 - `remorses/gitchamber`: installed, but its alarms depend on fetching real repositories.
 - `templates/ai-brand-visibility-template`: uses a queue, but the work is a Workers AI call.
 
-## 6. An unexplained test failure
+## 7. The test failure, explained
 
-One full `npm test` run failed `passes cheap hourly work` (it took 31.7 s, normally 6 to 10 s) and `bills an object held in memory by a timer`. The test helper threw away the error text, so I do not know the cause. It now keeps it. The machine was at 100% CPU soon after.
+One full test run of the first version failed 2 of 19 tests. There were two separate problems.
 
-I could not reproduce it: a targeted run of the pair passed, the fixture tests passed with six busy processes alongside, three partial copies passed side by side, and the next full run passed 19 of 19. The tests use a 4 second time limit, so a stalled machine is a possible cause, not a proven one. Expect a CI runner under heavy load to need a larger `--max-real`.
+**What failed that run: my own time limit.** I had started it with `timeout 100 npm test` on a slow machine, and the limit killed it part way.
 
-## 7. Bugs these runs found in idlebill
+- The suite ended after 97.5 s, plus the build before it.
+- Wrangler logs every run. In that window there is no log for `held-awake`, which "failed", nor for the last test, which was missing from the output. They were killed before Wrangler had finished.
+- The output had the line `✖ test\fixtures.test.mjs`. None of the 6 real assertion failures below print it. Cutting a run short with `timeout 27` does.
+
+**What I found while looking: the tests did depend on speed.** They stopped after 4 seconds of real time, however far the clock had got. 8 full runs passed, 4 of them with 8 busy processes. With 12 busy processes and 10 writing to disk, 6 of 6 runs failed, 1 to 3 tests each. For example, 36 to 58 alarms were seen where 59 or 60 were expected.
+
+**It was also a bug in the tool.** In one of those runs the 23 day fixture exited 0. The limit ran out before the loop began, and the PASS did not say so. Now:
+
+- With `--window`, a watch that falls short is INCONCLUSIVE and exits 2.
+- Without it, a PASS says how much was covered.
+- The tests end on virtual time or when the Worker stops. A slow machine takes longer and sees the same thing.
+
+After the change, the same load gave 6 passes in 6 runs, and 4 runs without load passed too. No test is retried.
+
+## 8. Bugs these runs found in idlebill
 
 Fixed before the final numbers above:
 
@@ -225,3 +278,6 @@ Fixed before the final numbers above:
 - Static assets in front of a Worker swallowed the control requests (`cap-worker`).
 - Waking an object used RPC, which old compatibility dates do not have (`do-taskmanager`).
 - A queue consumer that never ran was reported as PASS (`builds-notifications-template`). This is why INCONCLUSIVE now covers it.
+- A PASS did not say when the time limit had cut the watch short (section 7).
+- `QUEUE` traffic recorded a message after sending it. A full batch could be delivered in between, leaving a message that never seemed to arrive (`builds-notifications-queued` with 50 messages).
+- The first per-request gate failed Workers that poll by design (section 5).

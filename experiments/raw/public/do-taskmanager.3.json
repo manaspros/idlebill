@@ -1,6 +1,11 @@
 {
   "status": "PASS",
-  "reason": "still active, but $1.79/month is within the $5.00 budget",
+  "verdicts": {
+    "idle": {
+      "status": "PASS",
+      "reason": "still active, but $1.79/month is within the $5.00 budget; only 2.2h of the 45.0 days window was watched before --max-real ran out"
+    }
+  },
   "budget": 5,
   "worker": "do-taskmanager2",
   "mode": "virtual clock",
@@ -13,7 +18,7 @@
       "worker_requests": 1,
       "do_requests": 1,
       "do_ws_messages": 0,
-      "do_active_ms": 9,
+      "do_active_ms": 10,
       "do_rows_read": 5,
       "do_rows_written": 11,
       "queue_ops": 0,
@@ -36,15 +41,15 @@
   },
   "analysis": {
     "trend": "steady",
-    "idleMs": 9203284,
+    "idleMs": 7931170,
     "growing": false,
     "idleCounts": {
       "worker_requests": 0,
-      "do_requests": 1532,
+      "do_requests": 1320,
       "do_ws_messages": 0,
-      "do_active_ms": 1277,
-      "do_rows_read": 3065,
-      "do_rows_written": 6127,
+      "do_active_ms": 1096,
+      "do_rows_read": 2641,
+      "do_rows_written": 5279,
       "queue_ops": 0,
       "kv_reads": 0,
       "kv_writes": 0,
@@ -53,7 +58,7 @@
       "d1_rows_read": 0,
       "d1_rows_written": 0,
       "service_calls": 0,
-      "alarms": 1532,
+      "alarms": 1320,
       "alarm_retries": 0,
       "queue_sends": 0,
       "queue_deliveries": 0,
@@ -64,11 +69,11 @@
     },
     "tailCounts": {
       "worker_requests": 0,
-      "do_requests": 766,
+      "do_requests": 660,
       "do_ws_messages": 0,
-      "do_active_ms": 609,
-      "do_rows_read": 1532,
-      "do_rows_written": 3064,
+      "do_active_ms": 532,
+      "do_rows_read": 1320,
+      "do_rows_written": 2640,
       "queue_ops": 0,
       "kv_reads": 0,
       "kv_writes": 0,
@@ -77,7 +82,7 @@
       "d1_rows_read": 0,
       "d1_rows_written": 0,
       "service_calls": 0,
-      "alarms": 766,
+      "alarms": 660,
       "alarm_retries": 0,
       "queue_sends": 0,
       "queue_deliveries": 0,
@@ -86,13 +91,13 @@
       "timer_ticks": 0,
       "d1_unmetered_calls": 0
     },
-    "tailMs": 4598625,
-    "rateRatio": 1.001312131343608,
+    "tailMs": 3962894,
+    "rateRatio": 1.0013580983998058,
     "rowsPerEvent": [
-      2.0013054830287205,
+      2.0015151515151515,
       2
     ],
-    "lastActivityMs": 9203276,
+    "lastActivityMs": 7931162,
     "lines": [
       {
         "id": "worker_requests",
@@ -105,33 +110,33 @@
       {
         "id": "do_requests",
         "label": "DO requests (incl. alarms)",
-        "perHour": 599.6575063198238,
-        "perMonth": 431753.40455027315,
-        "usd": 0.06476301068254096,
+        "perHour": 599.5618353657705,
+        "perMonth": 431684.5214633548,
+        "usd": 0.06475267821950322,
         "usdAfterIncluded": 0
       },
       {
         "id": "do_gb_seconds",
         "label": "DO duration (GB-s)",
-        "perHour": 0.06102415395906385,
-        "perMonth": 43.937390850525965,
-        "usd": 0.0005492173856315745,
+        "perHour": 0.06186024657737503,
+        "perMonth": 44.53937753571002,
+        "usd": 0.0005567422191963752,
         "usdAfterIncluded": 0
       },
       {
         "id": "do_rows_read",
         "label": "DO SQLite rows read",
-        "perHour": 1199.3150126396476,
-        "perMonth": 863506.8091005463,
-        "usd": 0.0008635068091005463,
+        "perHour": 1199.123670731541,
+        "perMonth": 863369.0429267096,
+        "usd": 0.0008633690429267096,
         "usdAfterIncluded": 0
       },
       {
         "id": "do_rows_written",
         "label": "DO SQLite rows written",
-        "perHour": 2398.6300252792953,
-        "perMonth": 1727013.6182010926,
-        "usd": 1.7270136182010927,
+        "perHour": 2398.247341463082,
+        "perMonth": 1726738.0858534193,
+        "usd": 1.7267380858534194,
         "usdAfterIncluded": 0
       },
       {
@@ -191,12 +196,57 @@
         "usdAfterIncluded": 0
       }
     ],
-    "usdPerMonth": 1.7931893530783658,
+    "usdPerMonth": 1.7929108753350456,
     "usdPerMonthAfterIncluded": 0
   },
+  "perRequest": {
+    "ended": false,
+    "drainMs": 600000,
+    "counts": {
+      "worker_requests": 1,
+      "do_requests": 99,
+      "do_ws_messages": 0,
+      "do_active_ms": 108,
+      "do_rows_read": 202,
+      "do_rows_written": 402,
+      "queue_ops": 0,
+      "kv_reads": 0,
+      "kv_writes": 0,
+      "kv_deletes": 0,
+      "kv_lists": 0,
+      "d1_rows_read": 0,
+      "d1_rows_written": 0,
+      "service_calls": 0,
+      "alarms": 98,
+      "alarm_retries": 0,
+      "queue_sends": 0,
+      "queue_deliveries": 0,
+      "queue_dead_lettered": 0,
+      "do_constructions": 2,
+      "timer_ticks": 0,
+      "d1_unmetered_calls": 0
+    },
+    "units": {
+      "worker_requests": 1,
+      "do_requests": 99,
+      "do_gb_seconds": 0.013824,
+      "do_rows_read": 202,
+      "do_rows_written": 402,
+      "queue_ops": 0,
+      "kv_reads": 0,
+      "kv_writes": 0,
+      "kv_deletes": 0,
+      "kv_lists": 0,
+      "d1_rows_read": 0,
+      "d1_rows_written": 0
+    },
+    "usdPerMillion": 417.5248
+  },
   "ended": "time limit",
-  "realMs": 10019.444800000001,
-  "clockJumps": 1532,
+  "windowMs": 3888000000,
+  "windowRequired": false,
+  "realMs": 10009.203000000001,
+  "clockJumps": 1320,
   "activeObjects": 1,
   "objects": 1,
   "heldTimers": 0,
