@@ -4,7 +4,7 @@ import { spawn } from "node:child_process";
 import { describe, test } from "node:test";
 
 function idlebill(fixture, ...args) {
-  return new Promise((resolve) => {
+  return new Promise((resolve, reject) => {
     const p = spawn(process.execPath, ["dist/cli.js", `fixtures/${fixture}/wrangler.jsonc`, "--json", "--max-real", "4s", ...args], { stdio: ["ignore", "pipe", "pipe"] });
     let out = "", err = "";
     p.stdout.on("data", (d) => (out += d));
@@ -14,7 +14,7 @@ function idlebill(fixture, ...args) {
         const r = JSON.parse(out);
         resolve({ code, ...r, idle: r.analysis.idleCounts, trend: r.analysis.trend });
       } catch {
-        resolve({ code, err });
+        reject(new Error(`idlebill exited ${code} without a result: ${err || out}`));
       }
     });
   });

@@ -104,7 +104,7 @@ The same fixtures with `--real-time`, where workerd schedules, retries and evict
 
 - Constructions match, so rebuilding an object after 10 idle virtual seconds behaves like workerd's own eviction here.
 - `runaway-onstart` differs by one alarm because the fifth is due at exactly 300 s. In an earlier calibration it fell the other way round.
-- `ok-alarm-throws` took 139 s for real and 127 s on the virtual clock. The count is the same. workerd adds time to each backoff, and the virtual schedule does not.
+- `ok-alarm-throws` took 139 s for real and 127 s on the virtual clock. The count is the same. The virtual schedule uses the documented delays exactly. I think workerd adds jitter, but did not confirm it.
 - `runaway-queue` made 135 deliveries for real and 130 on the virtual clock, 4% fewer.
 
 This compares against local workerd, not against Cloudflare's production network. I had no account to compare a real bill with.
@@ -210,7 +210,13 @@ How far to trust each result:
 - `remorses/gitchamber`: installed, but its alarms depend on fetching real repositories.
 - `templates/ai-brand-visibility-template`: uses a queue, but the work is a Workers AI call.
 
-## 6. Bugs these runs found in idlebill
+## 6. An unexplained test failure
+
+One full `npm test` run failed `passes cheap hourly work` (it took 31.7 s, normally 6 to 10 s) and `bills an object held in memory by a timer`. The test helper threw away the error text, so I do not know the cause. It now keeps it. The machine was at 100% CPU soon after.
+
+I could not reproduce it: a targeted run of the pair passed, the fixture tests passed with six busy processes alongside, three partial copies passed side by side, and the next full run passed 19 of 19. The tests use a 4 second time limit, so a stalled machine is a possible cause, not a proven one. Expect a CI runner under heavy load to need a larger `--max-real`.
+
+## 7. Bugs these runs found in idlebill
 
 Fixed before the final numbers above:
 

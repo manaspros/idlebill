@@ -71,14 +71,15 @@ The Worker sees a virtual clock. While a handler or a timer is running, the cloc
 
 After 10 idle seconds of virtual time the object is rebuilt, as Cloudflare does when it hibernates one. Loops caused by `setAlarm()` in a constructor depend on this.
 
-I ran five fixtures on both clocks. Alarm, retry and constructor counts matched, apart from one alarm that fell exactly on the end of the window. The table is in [EXPERIMENTS.md](EXPERIMENTS.md).
+I ran five fixtures on both clocks. Alarm, retry and constructor counts matched, apart from one alarm that fell exactly on the end of the window. A tight queue loop made 135 deliveries for real and 130 on the virtual clock. The table is in [EXPERIMENTS.md](EXPERIMENTS.md).
 
 ## Limits
 
-- **Tight loops: trust the verdict, not the dollar figure.** The rate is your machine's. The fixture above gave $575 to $2,442 a month across six runs, depending on what else the machine was doing. Production will differ again.
+- **Tight loops: trust the verdict, not the dollar figure.** The rate is your machine's. The fixture above gave $575 to $2,442 a month across six runs on one machine. Production will differ again.
 - **One object in, one object out.** A cheap loop on one object passes. The code posted with a [reported $34,895 bill](https://news.ycombinator.com/item?id=47787042) costs about $1 a month for one object, so it passes the default budget. Use `--must-stop` or `--scale`.
 - **It only sees what your traffic triggers.**
 - **It does not catch amplification that ends.** In `fixtures/amplify-queue` each request causes 8 queue deliveries and then stops. That is a pass.
+- **Objects held awake by a timer are priced as if held all month.** Cloudflare says one pending timer prevents eviction for at most 15 minutes, so treat that figure as an upper bound.
 - Not measured: CPU time, stored data, R2, Workflows, containers, Durable Object facets, rows removed by `deleteAll()`, D1 calls through `raw()`, `exec()` and `first(column)`.
 - Workers AI, Browser Run, Vectorize, Hyperdrive and other remote bindings are removed. Bindings to other Workers are stubbed. Cron triggers fire only if you ask.
 - SQLite's own clock (`datetime('now')`), KV expiry and `performance.now()` stay on real time.
@@ -88,4 +89,4 @@ I ran five fixtures on both clocks. Alarm, retry and constructor counts matched,
 
 ## Tests
 
-`npm test` runs 19 tests, 11 of them against fixtures in workerd. Background and prior work are in [RESEARCH.md](RESEARCH.md).
+`npm test` runs 19 tests, 11 of them against fixtures in workerd. One full run on a busy machine failed two of them, and I could not reproduce it. See EXPERIMENTS.md. Background and prior work are in [RESEARCH.md](RESEARCH.md).
