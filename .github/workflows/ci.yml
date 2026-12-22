@@ -1,0 +1,26 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+      - name: Healthy Worker passes
+        run: node dist/cli.js fixtures/ok-alarm-stops/wrangler.jsonc
+      - name: Loop that starts on day 23 is caught (exit code must be 1)
+        run: |
+          set +e
+          node dist/cli.js fixtures/runaway-checkpoint/wrangler.jsonc
+          test $? -eq 1

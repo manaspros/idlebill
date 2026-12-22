@@ -6,7 +6,9 @@ Durable Object alarms and queue consumers can keep themselves going with no user
 
 The verdict comes from what the Worker did. It does not read your source.
 
-This is a prototype. It is not affiliated with Cloudflare.
+This is a prototype, built with AI assistance (Claude). It is not affiliated with Cloudflare.
+
+![idlebill finding a loop that starts on day 23](demo/headline.svg)
 
 ## Example
 
@@ -104,7 +106,7 @@ If the Worker never stops, only the first 10 idle minutes are counted, and there
 
 ## GitHub Actions
 
-idlebill is not on npm, so this checks it out and builds it. Replace `OWNER/idlebill` with wherever the repository lives, and the request with one that matters to your Worker.
+idlebill is not on npm, so this checks it out and builds it. Replace the request with one that matters to your Worker.
 
 ```yaml
 name: idle cost
@@ -116,12 +118,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
-          repository: OWNER/idlebill
+          repository: manaspros/idlebill
           path: .idlebill
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@v4
         with:
           node-version: 24
       - run: npm ci
@@ -130,7 +132,7 @@ jobs:
       - run: node .idlebill/dist/cli.js wrangler.jsonc --request "GET /" --budget 5
 ```
 
-It needs no Cloudflare token. I ran the same steps by hand on Ubuntu 24.04 with Node 24: the runaway fixture exits 1 and `ok-alarm-stops` exits 0. I have not run the workflow on GitHub itself.
+It needs no Cloudflare token. I ran the same steps by hand on Ubuntu 24.04 with Node 24: the runaway fixture exits 1 and `ok-alarm-stops` exits 0. This repo's own [CI](.github/workflows/ci.yml) runs both fixtures on GitHub.
 
 Add `--window 45d` to insist on the full 45 days. A Worker with an alarm every minute will not get that far in 20 seconds, so raise `--max-real` or ask for a shorter window.
 
