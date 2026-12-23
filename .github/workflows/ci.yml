@@ -24,3 +24,35 @@ jobs:
           set +e
           node dist/cli.js fixtures/runaway-checkpoint/wrangler.jsonc
           test $? -eq 1
+  action:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      # Too old for idlebill, so the first run has to install its own Node.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - id: healthy
+        uses: ./
+        with:
+          config: fixtures/ok-alarm-stops/wrangler.jsonc
+          requests: |
+            GET /
+            POST /start {"id":"{i}"}
+          must-stop: true
+      - id: runaway
+        uses: ./
+        continue-on-error: true
+        with:
+          config: fixtures/runaway-checkpoint/wrangler.jsonc
+          budget: 5
+      - name: Healthy passes with 0, runaway fails with 1
+        if: always()
+        env:
+          HEALTHY: ${{ steps.healthy.outcome }} ${{ steps.healthy.outputs.exit-code }}
+          RUNAWAY: ${{ steps.runaway.outcome }} ${{ steps.runaway.outputs.exit-code }}
+        run: |
+          echo "healthy: $HEALTHY, runaway: $RUNAWAY"
+          test "$HEALTHY" = "success 0"
+          test "$RUNAWAY" = "failure 1"
