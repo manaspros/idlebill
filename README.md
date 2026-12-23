@@ -133,7 +133,7 @@ All inputs are optional: `config`, `requests` (one per line), `budget`, `window`
 
 The action builds idlebill in its own folder with npm. If the job's Node is too old for idlebill, it installs Node 24, and later steps in the job get that version too.
 
-What has been run: the scripts in `action.yml`, outside GitHub, on Ubuntu under WSL with Node 24. `ok-alarm-stops` exited 0 and `runaway-checkpoint` exited 1. The packages came from a local cache, and I put Node 24 in place by hand instead of through `actions/setup-node`. The action itself had not run on GitHub when this was written. The `action` job in [CI](.github/workflows/ci.yml) runs those two fixtures through it there, so check its latest run. Windows and macOS runners are untested.
+What has been run: the `action` job in [CI](.github/workflows/ci.yml) runs `ok-alarm-stops` and `runaway-checkpoint` through the action on GitHub's Ubuntu runner and checks that the first passes and the second fails. Windows and macOS runners are untested.
 
 Set `window: 45d` to insist on the full 45 days. A Worker with an alarm every minute will not get that far in 20 seconds, so raise `max-real` or ask for a shorter window.
 
