@@ -9,7 +9,7 @@
   "engines": { "node": ">=22.19.0" },
   "scripts": {
     "build": "tsc -p . && node scripts/copy.mjs",
-    "test": "npm run build && node --test test/unit.test.mjs test/fixtures.test.mjs",
+    "test": "npm run build && node --test test/unit.test.mjs test/fixtures.test.mjs test/action.test.mjs",
     "experiments": "node scripts/experiments.mjs"
   },
   "dependencies": { "miniflare": "5.20261217.1", "wrangler": "4.177.0" },

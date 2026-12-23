@@ -1,0 +1,63 @@
+name: idlebill
+description: Fail a pull request if a Cloudflare Worker would keep spending after traffic stops.
+inputs:
+  config:
+    description: Path to the wrangler config, from the repository root. Default is the wrangler.jsonc, wrangler.json or wrangler.toml there.
+    default: ""
+  requests:
+    description: Requests to send, one per line, such as POST /start {"id":"{i}"}. Default is GET /.
+    default: ""
+  budget:
+    description: Fail above this idle cost in USD per month. Default 5.
+    default: ""
+  window:
+    description: Idle time that must be covered, such as 6h or 45d. If max-real runs out first, the result is inconclusive.
+    default: ""
+  max-real:
+    description: Real time to spend on it. Default 20s.
+    default: ""
+  must-stop:
+    description: Set to true to fail if anything is still active, whatever it costs.
+    default: "false"
+  max-per-million:
+    description: Also fail if a million requests, with all the work they set off, would cost more than this in USD. Off by default.
+    default: ""
+outputs:
+  exit-code:
+    description: 0 within budget, 1 over budget, 2 inconclusive or error. Empty if idlebill could not be built.
+    value: ${{ steps.run.outputs.exit-code }}
+runs:
+  using: composite
+  steps:
+    # Keep the job's own Node if it is new enough.
+    - id: node
+      shell: bash
+      run: |
+        if node -e 'const [a, b] = process.versions.node.split(".").map(Number); process.exit(a > 22 && a !== 23 || a === 22 && b >= 19 ? 0 : 1)'; then
+          echo "ok=true" >> "$GITHUB_OUTPUT"
+        else
+          echo "ok=false" >> "$GITHUB_OUTPUT"
+        fi
+    - if: steps.node.outputs.ok != 'true'
+      uses: actions/setup-node@v7
+      with:
+        node-version: 24
+        package-manager-cache: false
+    # The lockfile, npm settings and tsc here are idlebill's, not the caller's.
+    - shell: bash
+      run: |
+        cd "$GITHUB_ACTION_PATH"
+        # npm exits 1 when it fails, and 1 means over budget here.
+        npm ci --include=dev --no-audit --no-fund && npm run build || exit 2
+    # Inputs go through env, never into the script text.
+    - id: run
+      shell: bash
+      env:
+        IDLEBILL_CONFIG: ${{ inputs.config }}
+        IDLEBILL_REQUESTS: ${{ inputs.requests }}
+        IDLEBILL_BUDGET: ${{ inputs.budget }}
+        IDLEBILL_WINDOW: ${{ inputs.window }}
+        IDLEBILL_MAX_REAL: ${{ inputs.max-real }}
+        IDLEBILL_MUST_STOP: ${{ inputs.must-stop }}
+        IDLEBILL_MAX_PER_MILLION: ${{ inputs.max-per-million }}
+      run: node "$GITHUB_ACTION_PATH/scripts/action.mjs"

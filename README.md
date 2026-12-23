@@ -107,8 +107,6 @@ If the Worker never stops, only the first 10 idle minutes are counted, and there
 
 ## GitHub Actions
 
-idlebill is not on npm, so this checks it out and builds it. Replace the request with one that matters to your Worker.
-
 ```yaml
 name: idle cost
 on: pull_request
@@ -120,22 +118,24 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
+      # If your Worker imports packages, install them here with your own package manager.
+      - uses: manaspros/idlebill@main
         with:
-          repository: manaspros/idlebill
-          path: .idlebill
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-      - run: npm ci
-      - run: npm ci && npm run build
-        working-directory: .idlebill
-      - run: node .idlebill/dist/cli.js wrangler.jsonc --request "GET /" --budget 5
+          config: wrangler.jsonc
+          requests: |
+            POST /start {"id":"{i}"}
+          budget: 5
 ```
 
-It needs no Cloudflare token. I ran the same steps by hand on Ubuntu 24.04 with Node 24: the runaway fixture exits 1 and `ok-alarm-stops` exits 0. This repo's own [CI](.github/workflows/ci.yml) runs both fixtures on GitHub.
+Replace the request with one that matters to your Worker. `main` can change under you, so pin a commit SHA for anything you rely on.
 
-Add `--window 45d` to insist on the full 45 days. A Worker with an alarm every minute will not get that far in 20 seconds, so raise `--max-real` or ask for a shorter window.
+All inputs are optional: `config`, `requests` (one per line), `budget`, `window`, `max-real`, `must-stop` and `max-per-million`. They mean the same as the options above. The step fails on exit code 1 or 2, sets the output `exit-code`, and writes the verdict to the job summary. It needs no Cloudflare token.
+
+The action builds idlebill in its own folder with npm. If the job's Node is too old for idlebill, it installs Node 24, and later steps in the job get that version too.
+
+What has been run: the scripts in `action.yml`, outside GitHub, on Ubuntu under WSL with Node 24. `ok-alarm-stops` exited 0 and `runaway-checkpoint` exited 1. The packages came from a local cache, and I put Node 24 in place by hand instead of through `actions/setup-node`. The action itself had not run on GitHub when this was written. The `action` job in [CI](.github/workflows/ci.yml) runs those two fixtures through it there, so check its latest run. Windows and macOS runners are untested.
+
+Set `window: 45d` to insist on the full 45 days. A Worker with an alarm every minute will not get that far in 20 seconds, so raise `max-real` or ask for a shorter window.
 
 ## How it handles long alarms
 
@@ -163,4 +163,4 @@ I ran five fixtures on both clocks. Alarm, retry and constructor counts matched,
 
 ## Tests
 
-`npm test` runs 28 tests, 16 of them against fixtures in workerd. It takes about a minute, or two to three on a very busy machine. Background and prior work are in [RESEARCH.md](RESEARCH.md).
+`npm test` runs 33 tests, most of them against fixtures in workerd. It took about three minutes on a laptop. Background and prior work are in [RESEARCH.md](RESEARCH.md).
